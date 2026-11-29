@@ -3,7 +3,14 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { reviewAudit, validateException } from "./dependency-audit.mjs";
 
-const exception = JSON.parse(readFileSync(new URL("../security-exception.json", import.meta.url)));
+// Archived approval used to exercise the rules independently of the live policy.
+const exception = {
+  advisory: "https://github.com/advisories/GHSA-fc5q-39xc-vjpf",
+  package: "picomatch",
+  version: "4.0.7",
+  approvedAt: "2026-11-18T03:13:54Z",
+  expiresAt: "2026-12-18T03:13:54Z",
+};
 const lockBytes = Buffer.from(
   JSON.stringify({ packages: { "node_modules/picomatch": { version: "4.0.7" } } }),
 );
@@ -114,4 +121,10 @@ it("blocks every high finding without an exception and accepts a clean report", 
       { ...context(), exception: null, status: 0 },
     ),
   ).toEqual({ accepted: [], blocked: [] });
+});
+
+it("blocks even the former Picomatch finding with the checked-in policy", () => {
+  const current = JSON.parse(readFileSync(new URL("../security-exception.json", import.meta.url)));
+  expect(current).toBeNull();
+  expect(reviewAudit(report(), { ...context(), exception: current }).blocked).toHaveLength(3);
 });

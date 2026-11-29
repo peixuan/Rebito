@@ -551,9 +551,9 @@ Each actual promotion must repeat this read-only comparison, check both rollback
 archive hashes, confirm the deployed revision matches protected main, and verify
 health and unchanged branch protection. Private deployment receipts retain these
 results; neither user data nor host credentials belong in this repository.
-The exception expires at 2026-12-18 03:13:54 UTC. Next: replace the affected
-dependency when a verified fix is available, review its license/lock changes,
-remove the exception and repeat the full release checks. Do not renew it silently.
+The exception originally expired at 2026-12-18 03:13:54 UTC. It was retired
+on 2026-11-30 after GitHub withdrew the advisory. The checked-in policy blocks
+all high and critical findings. See the [dependency policy](DEPENDENCIES.md#temporary-build-dependency-exception).
 The initial automatic attempt was safely rejected before cutover because Docker
 CLI tried to write beneath the protected home directory. The service now directs
 that state to `/var/lib/rebito/docker-cli`; home protection remains enabled.
