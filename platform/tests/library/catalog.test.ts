@@ -72,6 +72,21 @@ describe("verified game library", () => {
     expect(library.list()).toHaveLength(1);
   });
 
+  it("shares waiting reads without letting a caller join a read that already started", async () => {
+    await catalog([entry]);
+    const library = await LocalLibrary.load(directory);
+    const first = library.refresh();
+    expect(library.refresh()).toBe(first);
+    await Promise.resolve();
+    const next = library.refresh();
+    expect(next).not.toBe(first);
+    expect(library.refresh()).toBe(next);
+    await Promise.all([first, next]);
+    await catalog([{ ...entry, title: "Updated title" }]);
+    await library.refresh();
+    expect(library.list()[0]?.title).toBe("Updated title");
+  });
+
   it("rejects directory symlinks escaping the library", async () => {
     await mkdir(join(directory, "inside"));
     // Junctions work without Windows developer mode; Linux uses a directory symlink.

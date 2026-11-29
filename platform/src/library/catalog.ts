@@ -82,6 +82,7 @@ export class LocalLibrary {
   private directory = "";
   private snapshot = "";
   private pending: Promise<void> = Promise.resolve();
+  private scheduled: Promise<void> | undefined;
 
   static async load(directory: string): Promise<LocalLibrary> {
     const library = new LocalLibrary();
@@ -90,9 +91,15 @@ export class LocalLibrary {
     return library;
   }
 
-  /** Serialize refreshes so a slower older read cannot replace a newer catalog. */
+  /** Share a queued read. A caller arriving after it starts may have just
+   * published a new catalog, so that caller must wait for a subsequent read. */
   refresh(): Promise<void> {
-    const operation = this.pending.then(() => this.reload());
+    if (this.scheduled) return this.scheduled;
+    const operation = this.pending.then(() => {
+      this.scheduled = undefined;
+      return this.reload();
+    });
+    this.scheduled = operation;
     this.pending = operation.catch(() => {});
     return operation;
   }
