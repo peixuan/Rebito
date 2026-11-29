@@ -1,9 +1,29 @@
 import { expect, test } from "@playwright/test";
 import type { Profile } from "../../src/storage/revisions.ts";
 import { autosaveWorkspace, type ObservedWindow } from "./autosave-observer.ts";
-import { writeDosSave } from "./dos-workspace.ts";
+import { readDosFile, writeDosSave } from "./dos-workspace.ts";
 
 const uploads = "**/api/profiles/*/revisions";
+
+test("recovers an offline DOS save from the same tab after reconnection", async ({
+  page,
+  context,
+}) => {
+  const runtime = await autosaveWorkspace(page);
+  const game = page.getByRole("region", { name: "Game window", exact: true });
+  await context.setOffline(true);
+  await writeDosSave(page, "SECOND");
+  await runtime.tick();
+  await expect(game.getByRole("alert")).toContainText("Cannot connect to the service");
+  await expect(game.getByRole("button", { name: "Resume game", exact: true })).toBeEnabled();
+  expect(await readDosFile(page, "SAVE.DAT")).toBe("SECOND\r\n");
+
+  await context.setOffline(false);
+  expect(await runtime.savedFile("SAVE.DAT")).toBe("FIRST\r\n");
+  await game.getByRole("button", { name: "Save to account", exact: true }).click();
+  await expect(game.getByRole("status")).toContainText("saved to your account");
+  await expect.poll(() => runtime.savedFile("SAVE.DAT")).toBe("SECOND\r\n");
+});
 
 test("unchanged autosaves never pause or compress, and observations are never published", async ({
   page,

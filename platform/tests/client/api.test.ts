@@ -5,6 +5,17 @@ import { message } from "../../src/shared/messages.ts";
 afterEach(() => {
   vi.unstubAllGlobals();
 });
+
+it("identifies an interrupted request without claiming a publication outcome", async () => {
+  const cause = new TypeError("offline");
+  const fetch = vi.fn().mockRejectedValue(cause);
+  vi.stubGlobal("fetch", fetch);
+  await expect(api("profiles/test/revisions", new FormData())).rejects.toMatchObject({
+    displayMessage: message("errors.connection"),
+    cause,
+  });
+  expect(fetch).toHaveBeenCalledTimes(1);
+});
 it("uses same-origin credentials without caching private JSON", async () => {
   const fetch = vi
     .fn()

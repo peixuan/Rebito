@@ -19,15 +19,19 @@ const json = (value: unknown, status = 200) => new Response(JSON.stringify(value
 afterEach(() => vi.unstubAllGlobals());
 
 test("reuses the backup profile and accepts an exact committed capture after a lost response", async () => {
+  const interruption = new Error("offline");
   const fetch = vi
     .fn()
     .mockResolvedValueOnce(json(profile))
-    .mockRejectedValueOnce(new Error("offline"))
+    .mockRejectedValueOnce(interruption)
     .mockResolvedValueOnce(json({ error: "conflict" }, 409))
     .mockResolvedValueOnce(json([revision]));
   vi.stubGlobal("fetch", fetch);
   const recover = createProgressRecovery("game", "Local copy", progress);
-  await expect(recover()).rejects.toThrow("offline");
+  await expect(recover()).rejects.toMatchObject({
+    displayMessage: { messageId: "errors.connection" },
+    cause: interruption,
+  });
   await expect(recover()).resolves.toMatchObject({ id: "backup", headId: "saved" });
   expect(fetch.mock.calls.filter(([url]) => url === "/api/profiles")).toHaveLength(1);
 });

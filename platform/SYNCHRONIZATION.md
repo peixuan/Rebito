@@ -31,6 +31,10 @@ Background browser throttling may delay timers; closing the page does not comple
 an asynchronous upload. A before-unload warning protects normal reload/close, but
 forced termination or power loss can lose changes after the latest successful sync.
 There is currently no durable offline browser outbox.
+An already loaded DOS game can still accept input after the connection drops.
+If a changed native file cannot upload, the runtime pauses with its local bytes
+intact. Keep that tab open, reconnect and choose **Save to account** before
+closing it. Starting or reopening a session still needs the server.
 
 Save uploads share a per-process FIFO queue: two active collections, eight waiting
 requests and at most 15 seconds waiting for admission. Waiting multipart streams

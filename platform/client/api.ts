@@ -1,4 +1,9 @@
-import { type DisplayMessage, displayMessage, message } from "../src/shared/messages.ts";
+import {
+  type DisplayMessage,
+  displayMessage,
+  MessageError,
+  message,
+} from "../src/shared/messages.ts";
 export interface Session {
   user: { id: string; name: string; admin: boolean } | null;
   allowRegistration: boolean;
@@ -30,6 +35,8 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
             ? { body }
             : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
         }),
+  }).catch((cause: unknown) => {
+    throw new MessageError(message("errors.connection"), { cause });
   });
   if (response.ok) return (await response.json()) as T;
 
