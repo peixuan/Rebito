@@ -50,6 +50,7 @@ for (const [index, name] of [
   "console",
   "editor",
   "admin",
+  "admin-ferry",
   "admin-cd",
   "admin-jinyong",
   "admin-ps4",

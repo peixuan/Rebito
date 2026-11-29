@@ -1,0 +1,21 @@
+  R E B I T O   F E R R Y                             RIVER LOG / 01
+  ------------------------------------------------------------------
+
+                 .              __                   .
+         .            .        (  )        .
+                                --
+                       /\                    _
+       __      /\  ___/  \     /\       ____/ \       ______
+      /  \____/  \/       \___/  \_____/       \_____/
+  ___/                                                  \___________
+
+             |                                  |  /|
+      _______|___                           ____|_/ |_
+     /__________/       ~        ~         \_________/        ~
+  ~       ~        ~        ~        ~        ~        ~        ~
+  ------------------------------------------------------------------
+  WEST / Lantern Quay                          EAST / Reed Landing
+  Type EAST or WEST and press Enter to cross the river.
+  Your next crossing starts at the landing recorded below.
+
+  LAST LANDING

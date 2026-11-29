@@ -4,7 +4,7 @@ import type { RuntimeHandle, RuntimeHost, RuntimeWindow } from "../../client/run
 import { useSession } from "./session.ts";
 
 /** Observe the real runtime without replacing its filesystem or publication path. */
-export async function openDosWorkspace(page: Page, name: string, session?: string) {
+export async function observeDosRuntime(page: Page) {
   await page.addInitScript(() => {
     const host = window as RuntimeWindow & { testHandle?: RuntimeHandle };
     let runtime: RuntimeHost;
@@ -21,6 +21,18 @@ export async function openDosWorkspace(page: Page, name: string, session?: strin
       },
     });
   });
+}
+
+export async function readDosFile(page: Page, name: string) {
+  const frame = page.frames().find((entry) => entry.url().endsWith("/runtime.html"));
+  return frame?.evaluate(async (path) => {
+    const handle = (window as Window & { testHandle?: RuntimeHandle }).testHandle;
+    return new TextDecoder().decode(await handle?.files?.read(path));
+  }, name);
+}
+
+export async function openDosWorkspace(page: Page, name: string, session?: string) {
+  await observeDosRuntime(page);
   if (session) await useSession(page.context(), session);
   else {
     const registered = await page.request.post("/api/auth/sign-up/email", {
@@ -49,13 +61,5 @@ export async function writeDosSave(page: Page, value: "SECOND" | "THIRD") {
   await page.frameLocator("iframe").locator("canvas").click();
   await page.keyboard.type(`copy /y ${value}.DAT SAVE.DAT`, { delay: 50 });
   await page.keyboard.press("Enter", { delay: 150 });
-  const frame = page.frames().find((entry) => entry.url().endsWith("/runtime.html"));
-  await expect
-    .poll(() =>
-      frame?.evaluate(async () => {
-        const handle = (window as Window & { testHandle?: RuntimeHandle }).testHandle;
-        return new TextDecoder().decode(await handle?.files?.read("SAVE.DAT"));
-      }),
-    )
-    .toBe(`${value}\r\n`);
+  await expect.poll(() => readDosFile(page, "SAVE.DAT")).toBe(`${value}\r\n`);
 }
