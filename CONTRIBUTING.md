@@ -2,6 +2,8 @@
 
 Start with [AGENTS.md](AGENTS.md) and [the current milestone](docs/platform/STATUS.md).
 Keep code, tests and documentation focused on the same behavior.
+The [review guide](docs/platform/REVIEWING.md) traces a save end to end and maps
+common review questions to source and tests.
 
 Original contributions are provided under the project's AGPL-3.0-or-later grant.
 Contributors retain their copyright. Identify third-party code and its license;

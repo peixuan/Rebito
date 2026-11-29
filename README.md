@@ -83,8 +83,9 @@ The stack is TypeScript, Vue, Fastify and PostgreSQL. Emulators reuse js-dos and
 EmulatorJS. Platform services, emulator adapters and pure save transformations
 are separate; see the [architecture](docs/platform/ARCHITECTURE.md).
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) and the
-[development setup](platform/README.md) first. Quality gates cover formatting,
+Start with the [review guide](docs/platform/REVIEWING.md) for a code and test map,
+or the [development setup](platform/README.md) to run the checks. Read
+[CONTRIBUTING.md](CONTRIBUTING.md) before submitting changes. Quality gates cover formatting,
 types, unit tests, real-database integration, browser tests with Chromium's sandbox
 enabled, and container persistence. Commits must be independently reviewable,
 follow Conventional Commits and contain no more than 500 handwritten added and

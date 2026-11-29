@@ -7,6 +7,9 @@ when completing a milestone or handing work to another agent.
 ## Product scope
 
 The project is Rebito · 晚回舟. Keep this name consistent in user-facing text.
+The [review guide](docs/platform/REVIEWING.md) maps behavior to its owning code and
+tests. Use the [original ferry example](platform/examples/ferry/README.md) for a
+distributable game scenario when checking uploads, saves or onboarding instructions.
 Compose uses the `rebito` namespace; upgrades from earlier project names require
 explicit data migration as described in `platform/DEPLOYMENT.md`.
 
