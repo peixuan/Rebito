@@ -30,16 +30,19 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
             : { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
         }),
   });
-  const result = await response.json();
-  if (!response.ok)
-    throw new ApiError(
-      result.error ?? result.code ?? "request_failed",
-      response.status,
-      displayMessage(result),
-      // Our admission endpoint sends delta-seconds, not an HTTP date.
-      Number(response.headers.get("retry-after")) * 1000,
-    );
-  return result as T;
+  if (response.ok) return (await response.json()) as T;
+
+  // A proxy can send an HTML error page or no body. The HTTP status still
+  // identifies conflicts and upload limits; only an explicit API code permits a retry.
+  const result = await response.json().catch(() => null);
+  const code = typeof result?.error === "string" ? result.error : result?.code;
+  throw new ApiError(
+    typeof code === "string" ? code : "request_failed",
+    response.status,
+    displayMessage(result),
+    // Our admission endpoint sends delta-seconds, not an HTTP date.
+    Number(response.headers.get("retry-after")) * 1000,
+  );
 }
 
 export function errorText(error: unknown): DisplayMessage {

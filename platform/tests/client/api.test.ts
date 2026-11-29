@@ -30,6 +30,26 @@ it.each([{ error: "conflict" }, { code: "INVALID_LOGIN" }, {}])(
   },
 );
 
+it.each([
+  [413, "<html>Request too large</html>", "errors.uploadSize"],
+  [409, "", "errors.conflict"],
+  [503, "null", "errors.request"],
+] as const)(
+  "retains HTTP %i when an intermediary supplies no API error",
+  async (status, body, key) => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(body, { status })));
+    const error = await api("profiles/test/revisions", new FormData()).catch((cause) => cause);
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status, message: "request_failed" });
+    expect(errorText(error)).toEqual(message(key));
+  },
+);
+
+it("rejects an unreadable successful response without confirming a save", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("")));
+  await expect(api("profiles/test/revisions", new FormData())).rejects.toThrow();
+});
+
 it("sends binary form data with the browser-generated multipart boundary", async () => {
   const fetch = vi.fn().mockResolvedValue(new Response("{}"));
   vi.stubGlobal("fetch", fetch);
