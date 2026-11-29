@@ -15,11 +15,16 @@ from security_window import check_security_window
 
 
 def run(*args, **options):
-    """Capture output so Compose configuration and credentials never reach logs."""
-    result = subprocess.run(args, text=True, stdout=subprocess.PIPE,
-                            stderr=subprocess.PIPE, timeout=1800, check=False, **options)
+    """Return stdout to the caller. Child diagnostics can quote private env files."""
+    command = Path(args[0]).name
+    try:
+        result = subprocess.run(args, text=True, stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL, timeout=1800, check=False, **options)
+    except subprocess.TimeoutExpired as error:
+        # TimeoutExpired includes the argument list in its default traceback.
+        raise RuntimeError(f"{command} timed out after {error.timeout:g}s") from None
     if result.returncode:
-        raise RuntimeError(f"{args[0]} failed ({result.returncode}): {result.stderr[-2000:]}")
+        raise RuntimeError(f"{command} failed ({result.returncode})")
     return result.stdout.strip()
 
 

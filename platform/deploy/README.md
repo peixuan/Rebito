@@ -99,8 +99,12 @@ docker compose -p rebito --env-file /etc/rebito/app.env \
 ```
 
 Use `systemctl start rebito-deploy.service` for an immediate check and
-`journalctl -u rebito-deploy.service` for results. Anonymous GitHub API limits and
-outages defer deployment. No incoming webhook is needed. After diagnosing a failed
+`journalctl -u rebito-deploy.service` for results. A failed command records its
+program and exit status or timeout. Compose can quote a malformed private setting
+in its diagnostics. Inspect those diagnostics in a private terminal, for example
+by running the same Compose invocation with `config --quiet` to check configuration.
+Anonymous GitHub API limits and outages defer deployment. No incoming webhook is needed.
+After diagnosing a failed
 revision, stop the timer and run `python3 -B /opt/rebito/deployer/deploy.py
 owner/repository --retry`, then restart the timer. Never remove a pending journal
 or bypass maintenance to expose an unverified or partly restored database.

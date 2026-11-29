@@ -2,17 +2,36 @@
 
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from deploy import Host, deploy_admitted, revision, storage_layout
+from deploy import Host, deploy_admitted, revision, run, storage_layout
 
 
 SHA = "a" * 40
 
 
 class HostBoundaryTests(unittest.TestCase):
+    def test_failed_commands_do_not_put_private_input_or_output_in_errors(self):
+        marker = "synthetic-private-diagnostic"
+        program = "\n".join(["import sys", "print(sys.argv[1])",
+                             "print(sys.argv[1], file=sys.stderr)", "sys.exit(3)"])
+        with self.assertRaises(RuntimeError) as caught:
+            run(sys.executable, "-c", program, marker)
+        self.assertIn("3", str(caught.exception))
+        self.assertNotIn(marker, str(caught.exception))
+
+        timeout = subprocess.TimeoutExpired(["docker", marker], 1800, stderr=marker)
+        with patch("deploy.subprocess.run", side_effect=timeout):
+            with self.assertRaises(RuntimeError) as caught:
+                run("docker", "compose", marker)
+        self.assertIn("timed out", str(caught.exception))
+        self.assertNotIn(marker, str(caught.exception))
+        self.assertTrue(caught.exception.__suppress_context__)
+
     def test_preparation_outages_retry_without_mutating_the_release_journal(self):
         host = Mock(repository="owner/repo")
         host.load.return_value = {"current": SHA}
