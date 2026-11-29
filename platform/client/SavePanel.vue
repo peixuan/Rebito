@@ -177,8 +177,9 @@ onMounted(() => perform(refresh));
     <div class="save-management">
       <section class="profile-panel">
         <h3>{{ t("saves.import") }}</h3>
-        <p class="muted">{{ t("saves.importHelp") }}</p>
-        <p v-if="game.system !== 'dos'" class="muted">{{ t("saves.consoleImportHelp") }}</p>
+        <p class="muted">
+          {{ t(game.system === "dos" ? "saves.dosImportHelp" : "saves.consoleImportHelp") }}
+        </p>
         <form class="toolbar" @submit.prevent="upload">
           <input
             ref="input"

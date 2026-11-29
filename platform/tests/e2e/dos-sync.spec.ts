@@ -42,6 +42,7 @@ test("synchronizes live DOS saves and editor updates without restarting the runt
     .locator("..")
     .getByRole("button", { name: "Open profile", exact: true })
     .click();
+  await expect(page.getByText(/back it up before importing/)).toBeVisible();
   await page.getByLabel("Save files").setInputFiles({
     name: "KOUKAI2.DAT",
     mimeType: "application/octet-stream",

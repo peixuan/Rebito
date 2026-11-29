@@ -22,6 +22,7 @@ test("creates personal progress, imports bytes, restores history and isolates ac
     "1",
   );
   await page.getByRole("button", { name: "Open profile" }).click();
+  await expect(page.getByText(/Import one native save/)).toBeVisible();
   await page.getByLabel("Save files").setInputFiles({
     name: "save.srm",
     mimeType: "application/octet-stream",
