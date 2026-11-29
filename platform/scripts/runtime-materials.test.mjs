@@ -199,7 +199,11 @@ test("propagates HTTP and network failures and bounds streamed responses", async
         output,
         async () => new Response("missing", { status: 404 }),
       ),
-      /download failed: 404/,
+      (error) =>
+        error.message.includes("404") &&
+        error.message.includes(
+          `https://raw.githubusercontent.com/upstream/core/${"a".repeat(40)}/LICENSE`,
+        ),
     );
     await assert.rejects(
       installMaterials(fixture(), lock, cache, output, async () => {

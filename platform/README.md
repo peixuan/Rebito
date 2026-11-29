@@ -15,6 +15,11 @@ npm ci --ignore-scripts
 
 The runtime build downloads and verifies pinned emulator assets. The first build
 requires network access. Downloaded archives and generated assets stay outside Git.
+If a license or build material returns an HTTP error, the build prints the
+exact upstream URL. Retry after connectivity or access to that URL is restored.
+For a restricted development machine, copy `.runtime-cache/archives/` and
+`.runtime-cache/materials/` from a successful build of the same checkout.
+The build checks their contents against the committed hashes on every run.
 
 ## Tests with a disposable database
 

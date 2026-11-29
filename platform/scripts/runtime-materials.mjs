@@ -62,7 +62,7 @@ async function downloadMaterial(url, download) {
     headers: { Accept: "application/vnd.github.raw+json" },
   });
   if (!response.ok || !response.body)
-    throw new Error(`Runtime material download failed: ${response.status}`);
+    throw new Error(`Runtime material download failed: ${response.status} ${url}`);
   const reader = response.body.getReader();
   let size = 0;
   const chunks = [];
