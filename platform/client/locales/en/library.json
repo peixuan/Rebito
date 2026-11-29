@@ -69,7 +69,6 @@
   "library.profileHelp": "Create separate profiles for different playthroughs. Save history is private to your account.",
   "library.openProfile": "Open profile “{name}”",
   "library.profileName": "Profile name",
-  "library.profileExample": "For example, First playthrough",
   "library.createProfile": "Create profile",
   "library.expandedSize": "The expanded game archive exceeds {maximum} MiB.",
   "library.uploadSize": "The upload exceeds {maximum} MiB.",

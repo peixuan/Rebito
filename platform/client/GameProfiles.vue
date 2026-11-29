@@ -44,7 +44,7 @@ const emit = defineEmits<{
       <InputText
         v-model="name"
         :aria-label="t('library.profileName')"
-        :placeholder="t('library.profileExample')"
+        :placeholder="t('library.profileName')"
         maxlength="80"
         required
       />

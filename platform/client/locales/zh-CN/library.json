@@ -69,7 +69,6 @@
   "library.profileHelp": "可以为不同周目分别创建进度，历史存档只属于你的账号。",
   "library.openProfile": "打开个人进度“{name}”",
   "library.profileName": "进度名称",
-  "library.profileExample": "例如：第一周目",
   "library.createProfile": "新建进度",
   "library.expandedSize": "游戏包展开后超过 {maximum} MiB。",
   "library.uploadSize": "上传文件超过 {maximum} MiB。",
