@@ -80,16 +80,18 @@ async function refresh() {
   }
 }
 async function createProfile() {
-  if (!selected.value || !profileName.value.trim()) return;
+  const releaseId = selected.value?.id;
+  const draft = profileName.value;
+  if (busy.value || !releaseId || !draft.trim()) return;
   busy.value = true;
   error.value = "";
   try {
     const profile = await api<Profile>("profiles", {
-      releaseId: selected.value.id,
-      name: profileName.value.trim(),
+      releaseId,
+      name: draft.trim(),
     });
     profiles.value.push(profile);
-    profileName.value = "";
+    if (selected.value?.id === releaseId && profileName.value === draft) profileName.value = "";
     emit("changed");
   } catch (cause) {
     error.value = errorText(cause);

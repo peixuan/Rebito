@@ -39,6 +39,7 @@ for (const [index, name] of [
   "dos",
   "autosave",
   "library",
+  "library-draft",
   "other",
   "player",
   "touch",

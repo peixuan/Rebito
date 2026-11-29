@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { selectLibraryGame } from "./library-selection.ts";
 import { useSession } from "./session.ts";
 
 test("creates personal progress, imports bytes, restores history and isolates accounts", async ({
@@ -13,8 +14,7 @@ test("creates personal progress, imports bytes, restores history and isolates ac
   );
   await page.getByLabel("Search games").fill("Nonexistent game");
   await expect(page.getByText("No matching games.")).toBeVisible();
-  await page.getByLabel("Search games").fill("");
-  await page.getByRole("button", { name: /Test game/ }).click();
+  await selectLibraryGame(page, "Test game");
   await page.getByLabel("Profile name").fill("My first playthrough");
   await page.getByRole("button", { name: "Create profile" }).click();
   await expect(page.getByRole("meter", { name: "Personal profiles" })).toHaveAttribute(
@@ -47,12 +47,12 @@ test("creates personal progress, imports bytes, restores history and isolates ac
   expect(await (await page.request.get(path)).body()).toEqual(Buffer.from([0, 255, 1]));
   await page.screenshot({ path: info.outputPath("history.png") });
   await page.reload();
-  await page.getByRole("button", { name: /Test game/ }).click();
+  await selectLibraryGame(page, "Test game");
   await page.getByRole("button", { name: "Open profile" }).click();
   await expect(page.getByRole("link", { name: "save.srm" })).toHaveCount(3);
 
   const second = await browser.newContext({
-    baseURL: "http://localhost:4317",
+    baseURL: new URL(page.url()).origin,
     viewport: { width: 390, height: 844 },
     hasTouch: true,
   });
@@ -61,7 +61,7 @@ test("creates personal progress, imports bytes, restores history and isolates ac
     const other = await second.newPage();
     await other.goto("/");
     await expect(other.getByRole("meter", { name: "Save storage" })).toHaveAttribute("value", "0");
-    await other.getByRole("button", { name: /Test game/ }).click();
+    await selectLibraryGame(other, "Test game");
     await expect(other.getByText("My first playthrough")).toHaveCount(0);
     expect((await second.request.get(path)).status()).toBe(404);
     const [{ id }] = await (await page.request.get("/api/profiles")).json();
@@ -85,7 +85,7 @@ test("creates personal progress, imports bytes, restores history and isolates ac
       "0",
     );
     await other.reload();
-    await other.getByRole("button", { name: /Test game/ }).click();
+    await selectLibraryGame(other, "Test game");
     await expect(other.getByText("Mistaken playthrough")).toHaveCount(0);
     expect(await (await page.request.get(path)).body()).toEqual(Buffer.from([0, 255, 1]));
   } finally {
