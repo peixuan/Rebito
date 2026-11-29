@@ -60,13 +60,13 @@ make a byte-level merge invalid even when changes appear disjoint.
 
 The player retains its runtime and offers two explicit choices:
 
-- **本地进度另存为新进度** captures the complete local collection into a separate
+- **Save local progress as a new profile** captures the complete local collection into a separate
   private profile, leaving the original cloud branch intact. Only after successful
   publication does the UI open that profile. Retries retain the same target/capture;
   if a publication response was lost, exact manifest/hash comparison recognizes
   the committed capture. A different target head is never overwritten. Resolve
   editor drafts before switching profiles so drafts are not silently discarded.
-- **放弃本地进度** asks for confirmation, closes the old runtime and reloads cloud
+- **Discard local progress** asks for confirmation, closes the old runtime and reloads cloud
   history. The next game launch reads that cloud revision.
 
 An externally imported/restored head also pauses the old runtime instead of

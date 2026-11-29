@@ -70,7 +70,7 @@ logical release IDs, never physical storage paths.
 
 ## Browser administration
 
-Administrators open **游戏管理** in the page header to upload and configure games.
+Administrators open **Game management** in the page header to upload and configure games.
 The form suggests DOS launch programs, preserves failed drafts and shows shared usage.
 
 1. Choose a title, system and file. DOS accepts ZIP/jsdos; consoles accept an
@@ -80,9 +80,9 @@ The form suggests DOS launch programs, preserves failed drafts and shows shared 
 2. For DOS, choose the launch program and optional arguments/cycles. List each
    native save path on its own line relative to the archive root, using `/` for
    subdirectories. Paths are exact, not wildcards; multiple files are supported.
-3. Optionally choose **存档修改器**. The list comes from the installed editor registry;
+3. Optionally choose **Save editor**. The list comes from the installed editor registry;
    follow its save-format instructions. Administrators decide which games use it;
-   program hashes and edition allowlists do not gate association. **不关联修改器**
+   program hashes and edition allowlists do not gate association. **No save editor**
    keeps a game playable without editing. Format/field checks run when editing saves.
 4. Publish, then return to the library and create private progress for the game.
    Leaving a running game for management first synchronizes its progress; a failure
@@ -91,7 +91,7 @@ The form suggests DOS launch programs, preserves failed drafts and shows shared 
 Empty DOS save paths disable automatic native-file change detection; manual saves
 still capture the writable collection. Remove unrelated/private files before upload:
 the server removes only the explicitly declared save files. Launch/configuration
-changes reuse the stored game file through **编辑配置**, without another upload.
+changes reuse the stored game file through **Edit configuration**, without another upload.
 Renaming or adding/removing an editor association preserves the release ID and uses
 the existing asset without copying it. Removing an editor leaves all user saves intact.
 The association applies to existing profiles of that release after refresh.
@@ -199,7 +199,7 @@ changed DOS launch/sync configuration produces a new immutable release; existing
 profiles and their release bindings are not reassigned. Only administrators can
 choose editor associations. Successful publication appears without restarting the server.
 
-**删除** shows affected users, profiles, revision count, logical save bytes and
+**Delete** shows affected users, profiles, revision count, logical save bytes and
 estimated recoverable file bytes. The administrator must type the exact title and,
 when profiles exist, explicitly consent to deleting every user's history for that
 release. New saves/configuration changes invalidate this preview and require fresh
@@ -208,7 +208,7 @@ confirmation. No private save content or account identifiers are exposed in the 
 Deletion removes the game release and related profiles/history, then unlinks its
 unshared asset and save blobs. Other releases and shared bytes remain intact. Running
 clients cannot recreate the deleted profile or upload its stale progress; failed
-synchronization keeps their local runtime available. **重试清理** completes interrupted
+synchronization keeps their local runtime available. **Retry cleanup** completes interrupted
 disk cleanup, including after a restart. See [operations](OPERATIONS.md) for storage
 leases, interrupted catalog locks and the distinction between filesystem free space
 and host virtual-disk size. There is no implicit save migration or soft-delete archive.

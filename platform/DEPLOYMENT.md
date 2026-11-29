@@ -31,13 +31,17 @@ including when rolling back. **Frontend licenses** opens the bundled npm notices
 ```sh
 cd platform
 npm run configure
-docker compose up -d --build --wait
 ```
 
 The configure command creates a private, ignored `.env` with independent random
 authentication, application-database and database-administrator secrets. It refuses
 to overwrite an existing file. Do not replace generated database secrets after
 initializing the volume without rotating the matching PostgreSQL role password.
+
+For a new installation, set the [initial administrator](#creating-accounts) in
+that private file. From `platform/`, run `docker compose up -d --build --wait`.
+Sign in to the empty library, then [upload the original ferry demo](examples/ferry/README.md)
+to try the player and verify that a saved crossing survives a restart.
 
 The application listens on `http://localhost:3000` on the host's loopback interface.
 For remote access, put a TLS reverse proxy in front of it and set `APP_ORIGIN` to
@@ -96,7 +100,7 @@ session. It does not enable the public signup endpoint. PowerShell users can pip
 To grant game-library administration, put that account ID in `.env` as
 `ADMIN_USER_IDS=<account-id>` (comma-separated for multiple administrators), then run
 `docker compose up -d --wait app`. Existing accounts can read their own ID from the
-authenticated `/api/session` response. Refresh the page to show **游戏管理**.
+authenticated `/api/session` response. Refresh the page to show **Game management**.
 This is a one-time role setup; later game uploads require no container commands.
 Administration grants shared-library management and confirmed deletion of all users'
 progress for a selected release. It does not grant reading other users' save contents.

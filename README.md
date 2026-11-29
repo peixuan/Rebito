@@ -27,19 +27,20 @@ save revisions and optional game-specific save editors.
   configurations, and review the impact before deleting games and related data.
 - Saves are private to each account. Revision checks, bounded queuing and safe
   retries protect concurrent saves; conflicts preserve local progress.
-- DOS supports groups of native save files. Consoles support battery saves and
-  snapshots provided by their emulator core.
-- Uncharted Waters II (Koukai2) is the first game-specific editor, not a universal
-  save format for the platform. Original DOS Heroes of Jin Yong also has character,
-  martial-art and inventory editing; MODs and remakes are outside its scope.
+- DOS profiles keep one current collection of game files, including in-game slots,
+  plus any backups a player makes. Console profiles support snapshots and native
+  battery saves where available. Players can protect points from history rotation.
+- DOS save editors cover Uncharted Waters II, Heroes of Jin Yong and Sangokushi
+  Eiketsuden. Phantasy Star IV (MD) and Romance of the Three Kingdoms III
+  (Mega CD) use game-specific memory editors. The independent NES live editor
+  provides cartridge presets, RAM searches and Game Genie codes.
 - English and Simplified Chinese interfaces follow the browser's language on first
   use, fall back to English, and remember manual language changes.
 
-This is an early-stage project. Support for a system does not mean every game has
-been verified; snapshots depend on the same game and emulator versions. Windows
-games, persistent offline upload queues and automatic save-history collection are
-not implemented. See [verified scope](docs/platform/STATUS.md) and
-[save recovery behavior](platform/SYNCHRONIZATION.md).
+Compatibility depends on the game release and emulator core. Windows games and
+durable offline saving remain outside the current release. The [player guide](platform/PLAYING.md)
+covers controls, saving and recovery. See [verified scope](docs/platform/STATUS.md)
+for runtime evidence and known limits.
 
 ## Run locally
 
@@ -48,15 +49,22 @@ Install Docker Engine or Docker Desktop, Compose v2, and Node.js 24 or 26.
 ```sh
 cd platform
 node scripts/configure.mjs
+```
+
+In the newly generated private `platform/.env`, add `INITIAL_ADMIN_EMAIL` with
+your sign-in address and `INITIAL_ADMIN_PASSWORD` with a new 12–128 character
+password. Keep the generated secrets. Registration is closed by default.
+Then run the following from the same `platform` directory:
+
+```sh
 docker compose up -d --build --wait
 ```
 
-Open <http://localhost:3000>. Initial configuration generates independent random
-secrets. Registration is disabled by default, and there are no built-in credentials.
-Set `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD` before deployment to create
-the initial administrator; the email is the sign-in name. Restarts preserve existing
-accounts and passwords. Follow the [deployment guide](platform/DEPLOYMENT.md), then
-import games you are entitled to use through the administrator page.
+Open <http://localhost:3000> and sign in. For a first game, build and upload
+[Rebito Ferry](platform/examples/ferry/README.md), an original text-mode demo.
+Cross the river, stop the game and reopen the same profile to check your save.
+See the [deployment guide](platform/DEPLOYMENT.md) for account setup and the
+[library guide](platform/LIBRARY.md) for supported upload formats.
 
 The build downloads pinned emulator assets. Their licenses differ from the project's
 own code; see below. Internet-facing deployments need an HTTPS reverse proxy and a
