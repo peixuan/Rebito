@@ -1,6 +1,7 @@
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import * as history from "../../src/storage/history.ts";
 import { HistoryMaintenance } from "../../src/storage/history-maintenance.ts";
 import * as reclamation from "../../src/storage/history-reclamation.ts";
 import { deferred } from "../deferred.ts";
@@ -59,6 +60,36 @@ it("continues bounded reclamation batches until the durable queue drains", async
   expect(reclaim).toHaveBeenCalledTimes(2);
   expect(await fixture.repository.history("alice", profile.id)).toHaveLength(10);
   expect(await readdir(join(fixture.directory, "blobs"))).toHaveLength(10);
+});
+
+it("skips accounts with only current saves and backups while reclaiming retired files", async () => {
+  const releaseId = `dos-${"a".repeat(64)}`;
+  const dos = await fixture.repository.create("alice", releaseId, "DOS campaign");
+  const save = (base: string | null, byte: number, backup = false) =>
+    fixture.service.publish(
+      "alice",
+      dos.id,
+      base,
+      { kind: "game-save", releaseId },
+      [{ name: "slot.txt", bytes: Uint8Array.of(byte) }],
+      "game",
+      backup,
+    );
+  const backup = await save(null, 1, true);
+  const retired = await save(backup.id, 2);
+  const current = await save(retired.id, 3);
+  const consoleProfile = await fixture.repository.create("bob", "test-game", "Console campaign");
+  const first = await fixture.append(consoleProfile.id, null, 4, "bob");
+  await fixture.append(consoleProfile.id, first.id, 5, "bob");
+
+  const prune = vi.spyOn(history, "pruneHistory");
+  expect(await reclamation.pendingHistoryFiles(fixture.database)).toBe(1);
+  await worker.request();
+  expect(prune.mock.calls.map(([, owner]) => owner)).toEqual(["bob"]);
+  expect(await reclamation.pendingHistoryFiles(fixture.database)).toBe(0);
+  expect(await fixture.service.file("alice", backup.id, "slot.txt")).toEqual(Buffer.of(1));
+  expect(await fixture.service.file("alice", current.id, "slot.txt")).toEqual(Buffer.of(3));
+  expect(await readdir(join(fixture.directory, "blobs"))).toHaveLength(4);
 });
 
 it("waits for active readers and drains a queued batch before closing its lease", async () => {

@@ -54,7 +54,10 @@ export class HistoryMaintenance {
       try {
         const more = await this.activity.run(true, async () => {
           const owners = await this.database.query<{ owner_id: string }>(
-            "SELECT DISTINCT p.owner_id FROM profiles p JOIN revisions r ON r.profile_id=p.id WHERE NOT r.protected ORDER BY p.owner_id",
+            `SELECT DISTINCT p.owner_id FROM profiles p
+             JOIN revisions r ON r.profile_id=p.id
+             WHERE NOT r.protected AND r.id IS DISTINCT FROM p.head_id
+             ORDER BY p.owner_id`,
           );
           for (const { owner_id } of owners.rows) {
             try {
