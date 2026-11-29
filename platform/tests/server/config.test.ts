@@ -12,6 +12,7 @@ describe("server configuration", () => {
   it("defaults to closed registration and a loopback listener", () => {
     const config = loadConfig(environment);
     expect(config.allowRegistration).toBe(false);
+    expect(config.sourceUrl).toBe("https://github.com/peixuan/Rebito");
     expect(config.adminUserIds).toEqual([]);
     expect(config.initialAdmin).toBeUndefined();
     expect(config.siteSaveLimits).toEqual({ bytes: 10 * 1024 ** 3, revisions: 10_000 });
@@ -36,6 +37,7 @@ describe("server configuration", () => {
     const config = loadConfig({
       ...environment,
       APP_ORIGIN: "https://games.example.com/",
+      APP_SOURCE_URL: "https://source.example.com/rebito/releases/local-1",
       PORT: "8080",
       HOST: "0.0.0.0",
       DATA_DIR: "private-data",
@@ -53,6 +55,7 @@ describe("server configuration", () => {
       OIDC_CLIENT_SECRET: "test-client-secret",
     });
     expect(config.origin).toBe("https://games.example.com");
+    expect(config.sourceUrl).toBe("https://source.example.com/rebito/releases/local-1");
     expect(config.port).toBe(8080);
     expect(config.minimumFreeBytes).toBe(536870912);
     expect(config.host).toBe("0.0.0.0");
@@ -103,6 +106,8 @@ describe("server configuration", () => {
     { APP_ORIGIN: "https://example.com/path" },
     { APP_ORIGIN: "https://example.com/?query=1" },
     { APP_ORIGIN: "ftp://localhost" },
+    { APP_SOURCE_URL: "javascript:alert(1)" },
+    { APP_SOURCE_URL: "https://user:password@source.example.com" },
     { DATABASE_URL: "sqlite://local" },
     { AUTH_SECRET: "short" },
     { PORT: "0" },

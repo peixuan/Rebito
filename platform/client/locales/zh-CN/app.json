@@ -2,6 +2,8 @@
   "app.brand": "Rebito · 晚回舟",
   "app.connecting": "正在连接游戏库…",
   "app.workspace": "个人空间",
+  "app.source": "应用源码",
+  "app.notices": "前端组件许可",
   "app.language": "语言",
   "app.english": "English",
   "app.chinese": "简体中文",

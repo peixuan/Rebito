@@ -106,4 +106,10 @@ onMounted(refresh);
       <StorageUsage v-if="!administration" :key="session.user.id" :refresh-key="storageVersion" />
     </section>
   </main>
+  <footer v-if="session" class="project-links">
+    <a :href="session.sourceUrl" target="_blank" rel="noopener noreferrer">{{ t("app.source") }}</a>
+    <a href="/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener noreferrer">{{
+      t("app.notices")
+    }}</a>
+  </footer>
 </template>

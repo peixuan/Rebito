@@ -5,6 +5,7 @@ Configuration is validated before startup. Never commit a real `.env` file.
 | Variable                               | Meaning                                                                             |
 | -------------------------------------- | ----------------------------------------------------------------------------------- |
 | `APP_ORIGIN`                           | Required public origin, e.g. `https://games.example.com`; no path                   |
+| `APP_SOURCE_URL`                       | Public source URL for this build; defaults to the upstream repository               |
 | `DATABASE_URL`                         | Required PostgreSQL connection URL; keep credentials private                        |
 | `AUTH_SECRET`                          | Required randomly generated secret, at least 32 characters                          |
 | `DATA_DIR`                             | Private storage directory; defaults to `.data`                                      |

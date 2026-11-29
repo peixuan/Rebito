@@ -28,6 +28,13 @@ test("registers, retains a session, reports a bad password and logs out", async 
   const email = `browser-${Date.now()}@example.test`;
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Sign in to your library" })).toBeVisible();
+  const source = page.getByRole("contentinfo").getByRole("link", { name: "Application source" });
+  await expect(source).toHaveAttribute("href", "https://github.com/peixuan/Rebito");
+  await expect(source).toHaveAttribute("target", "_blank");
+  const notices = page.getByRole("link", { name: "Frontend licenses" });
+  const response = await page.request.get((await notices.getAttribute("href")) ?? "");
+  expect(response.ok()).toBe(true);
+  expect(await response.text()).toContain("vue@");
   await page.screenshot({ path: info.outputPath("login.png") });
   await page.getByRole("button", { name: "Create account", exact: true }).click();
   await page.getByLabel("Name").fill("Browser tester");
@@ -37,6 +44,7 @@ test("registers, retains a session, reports a bad password and logs out", async 
   await expect(page.locator(".account-actions")).toContainText("Browser tester");
   await page.reload();
   await expect(page.locator(".account-actions")).toContainText("Browser tester");
+  await expect(source).toBeVisible();
   await page.locator(".user-menu summary").click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.getByLabel("Email").fill(email);

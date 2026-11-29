@@ -5,6 +5,7 @@ services:
     build: .
     environment:
       APP_ORIGIN: ${APP_ORIGIN:?Run npm run configure first}
+      APP_SOURCE_URL: ${APP_SOURCE_URL:-https://github.com/peixuan/Rebito}
       AUTH_SECRET: ${AUTH_SECRET:?Run npm run configure first}
       DATABASE_URL: postgresql://retro:${DATABASE_PASSWORD:?Run npm run configure first}@database:5432/retro
       ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-false}

@@ -21,8 +21,10 @@ network version, prominently offer users its corresponding source, including the
 covered changes and required build/install material. Publish the exact deployed
 revision and local patches, not just a link to an unrelated or moving branch.
 Do not publish secrets, user data, games or BIOS as part of that source offer.
-The deployment currently has no configured public source link; supply one visibly
-in the application before making a modified version available to remote users.
+Set `APP_SOURCE_URL` to the public URL of that revision or a downloadable source
+archive. Players can open **Application source** before or after signing in.
+The single-host deployer sets the link to the GitHub commit it actually runs,
+including when rolling back. **Frontend licenses** opens the bundled npm notices.
 
 ## Local build
 

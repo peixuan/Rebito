@@ -2,6 +2,8 @@
   "app.brand": "Rebito",
   "app.connecting": "Connecting to the library…",
   "app.workspace": "Your workspace",
+  "app.source": "Application source",
+  "app.notices": "Frontend licenses",
   "app.language": "Language",
   "app.english": "English",
   "app.chinese": "简体中文",

@@ -93,7 +93,8 @@ class Host:
                    str(self.private / "app.env"), "-f",
                    str(self.checkout(sha) / "platform/compose.yaml"), "-f",
                    str(self.private / "compose.prod.yaml"), *args,
-                   env={**os.environ, "REBITO_IMAGE": f"rebito-app:{sha}"})
+                   env={**os.environ, "REBITO_IMAGE": f"rebito-app:{sha}",
+                        "APP_SOURCE_URL": f"https://github.com/{self.repository}/tree/{sha}"})
 
     def prepare(self, sha, current):
         git = ("git", "--git-dir", str(self.root / "source.git"))

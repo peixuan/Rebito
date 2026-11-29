@@ -19,6 +19,7 @@ describe("real identity integration", () => {
       DATABASE_URL: "postgresql://unused/unused",
       AUTH_SECRET: randomBytes(32).toString("hex"),
       ALLOW_REGISTRATION: "true",
+      APP_SOURCE_URL: "https://source.example.test/this-release",
     }),
     adminUserIds,
   };
@@ -92,8 +93,10 @@ describe("real identity integration", () => {
     const { cookie } = await register();
     const anonymous = await app.inject("/api/session");
     expect(anonymous.json().user).toBeNull();
+    expect(anonymous.json().sourceUrl).toBe(config.sourceUrl);
     const session = await app.inject({ url: "/api/session", headers: { cookie } });
     expect(session.json().user).toEqual({ id: expect.any(String), name: "Player", admin: false });
+    expect(session.json().sourceUrl).toBe(config.sourceUrl);
     expect(session.headers["cache-control"]).toBe("no-store");
     expect(
       (await app.inject({ url: "/api/auth/get-session", headers: { cookie } })).statusCode,

@@ -50,6 +50,14 @@ class HostBoundaryTests(unittest.TestCase):
                 revision(value)
         self.assertEqual(revision(SHA), SHA)
 
+    def test_compose_selects_the_source_of_each_running_revision(self):
+        with patch("deploy.run") as run:
+            for sha in [SHA, "b" * 40, SHA]:
+                self.host.compose(sha, "config")
+                environment = run.call_args.kwargs["env"]
+                self.assertEqual(environment["REBITO_IMAGE"], f"rebito-app:{sha}")
+                self.assertEqual(environment["APP_SOURCE_URL"], f"https://github.com/owner/repo/tree/{sha}")
+
     def test_journal_validates_all_revisions_and_recovery_phase(self):
         for state in [{"current": "../bad"}, {"current": SHA, "failed": "../bad"},
                       {"current": SHA, "pending": {"candidate": SHA, "phase": "unknown"}}]:

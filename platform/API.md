@@ -1,7 +1,8 @@
 # Private API contract
 
 Authenticate through Better Auth's `/api/auth/*` endpoints. `/api/session` returns
-only the current user's ID/name and public login options. Cookies are HttpOnly;
+the current user's ID, name and administrator flag (or a null user), public login
+options and the operator's application source URL. Cookies are HttpOnly;
 no browser-supplied user ID is authoritative.
 
 Private routes authenticate in `onRequest`, before parsing bodies. Every mutation

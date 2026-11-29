@@ -43,6 +43,7 @@ export function registerIdentity(app: FastifyInstance, auth: Identity, config: S
           }
         : null,
       allowRegistration: config.allowRegistration,
+      sourceUrl: config.sourceUrl,
       oidc: Boolean(config.oidc),
     };
   });

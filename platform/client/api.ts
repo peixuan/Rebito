@@ -2,6 +2,7 @@ import { type DisplayMessage, displayMessage, message } from "../src/shared/mess
 export interface Session {
   user: { id: string; name: string; admin: boolean } | null;
   allowRegistration: boolean;
+  sourceUrl: string;
   oidc: boolean;
 }
 

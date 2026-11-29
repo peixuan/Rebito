@@ -6,6 +6,7 @@ import { defaultSiteLimits, type SiteSaveLimits, siteLimitSchema } from "../stor
 
 export interface ServerConfig {
   readonly origin: string;
+  readonly sourceUrl: string;
   readonly databaseUrl: string;
   readonly authSecret: string;
   readonly dataDirectory: string;
@@ -101,6 +102,10 @@ export function loadConfig(environment: Environment): ServerConfig {
   }
   return {
     origin: origin.origin,
+    sourceUrl: webUrl(
+      environment.APP_SOURCE_URL ?? "https://github.com/peixuan/Rebito",
+      "APP_SOURCE_URL",
+    ).href,
     databaseUrl,
     authSecret,
     dataDirectory: resolve(environment.DATA_DIR ?? ".data"),
