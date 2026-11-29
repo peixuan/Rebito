@@ -30,6 +30,7 @@ const neutral = definePreset(Aura, {
         },
         content: { background: "#fffefa", borderColor: "#ccd3d6" },
         text: { color: "#203449", mutedColor: "#536579" },
+        formField: { placeholderColor: "var(--muted)" },
       },
       dark: {
         primary: {
@@ -41,6 +42,13 @@ const neutral = definePreset(Aura, {
         content: { background: "#1e2b3b", borderColor: "#425567", hoverBackground: "#2c4157" },
         text: { color: "#edf1f7", mutedColor: "#b3c1d0" },
         formField: { background: "#1e2b3b", borderColor: "#56697b", color: "#edf1f7" },
+      },
+    },
+  },
+  components: {
+    button: {
+      colorScheme: {
+        light: { text: { danger: { color: "var(--danger)" } } },
       },
     },
   },
