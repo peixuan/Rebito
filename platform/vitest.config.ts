@@ -1,7 +1,10 @@
+import { availableParallelism } from "node:os";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
+    // Suites create real databases and sync files on the same test disk.
+    maxWorkers: Math.min(4, availableParallelism()),
     include: ["tests/**/*.test.ts", "scripts/*.test.mjs"],
     coverage: {
       provider: "v8",

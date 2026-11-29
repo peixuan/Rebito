@@ -6,7 +6,8 @@ traces one save through the system and points to tests for each boundary.
 
 ## Install
 
-Use Node.js 24 or 26, npm, and Docker with Compose v2. From the repository root:
+Use a Git checkout, Node.js 24 or 26, npm, and Docker with Compose v2. The
+translation tests use Git to check tracked source files. From the repository root:
 
 ```sh
 cd platform
@@ -25,6 +26,8 @@ The build checks their contents against the committed hashes on every run.
 
 The integration tests create randomly named databases. The test service publishes
 PostgreSQL on loopback and uses temporary storage. Keep personal data out of it.
+The test runner uses up to four workers because the suites share the same test
+disk and database service. Keep each full test run on its own PostgreSQL service.
 
 ```sh
 docker compose -f compose.test.yaml up -d --wait
