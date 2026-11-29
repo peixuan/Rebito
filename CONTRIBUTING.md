@@ -5,6 +5,14 @@ Keep code, tests and documentation focused on the same behavior.
 The [review guide](docs/platform/REVIEWING.md) traces a save end to end and maps
 common review questions to source and tests.
 
+CI checks relative links, images and heading anchors in tracked Markdown files
+using [lychee](https://github.com/lycheeverse/lychee/releases/tag/lychee-v0.24.2).
+With lychee installed, run the same offline check from the repository root:
+
+```sh
+git -c core.quotepath=false ls-files -- '*.md' | lychee --offline --include-fragments=anchor-only --files-from -
+```
+
 Original contributions are provided under the project's AGPL-3.0-or-later grant.
 Contributors retain their copyright. Identify third-party code and its license;
 do not claim the project grant replaces upstream notices or incompatible terms.

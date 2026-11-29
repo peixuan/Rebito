@@ -52,6 +52,17 @@ jobs:
         run: python3 -B -m unittest discover -s platform/deploy -p '*_test.py'
       - name: Review locked dependency licenses
         run: node scripts/dependency-policy.mjs
+      - name: Check repository links, images and heading anchors
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/lychee"
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/lycheeverse/lychee/releases/download/lychee-v0.24.2/lychee-x86_64-unknown-linux-musl.tar.gz \
+            --output "$RUNNER_TEMP/lychee.tar.gz"
+          echo "73657a111819a30c47c08352896796f23d64e4eb2b3ed39b6d32149241566fc5  $RUNNER_TEMP/lychee.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/lychee.tar.gz" -C "$RUNNER_TEMP/lychee" --strip-components=1 lychee-x86_64-unknown-linux-musl/lychee
+          git -c core.quotepath=false ls-files -- '*.md' |
+            "$RUNNER_TEMP/lychee/lychee" --offline --include-fragments=anchor-only --no-progress --files-from -
       - name: Check the complete source history
         run: node scripts/commit-policy.mjs --history
 
