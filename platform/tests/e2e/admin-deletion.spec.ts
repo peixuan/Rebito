@@ -36,7 +36,9 @@ test("confirms affected progress, rejects stale consent and preserves a deleted 
     await player.getByRole("button", { name: /Deletion acceptance/ }).click();
     await player.getByLabel("Profile name").fill("Active game progress");
     await player.getByRole("button", { name: "Create profile", exact: true }).click();
-    await player.getByRole("button", { name: "Open profile", exact: true }).click();
+    await player
+      .getByRole("button", { name: "Open profile “Active game progress”", exact: true })
+      .click();
     await player.getByRole("button", { name: "Start game", exact: true }).click();
     const save = player.getByRole("button", { name: "Save to account", exact: true });
     await expect(save).toBeEnabled({ timeout: 30_000 });

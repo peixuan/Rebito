@@ -21,7 +21,9 @@ test("autosaves changed DOS files and saves again before returning to the librar
   await page.getByRole("button", { name: "Back to library", exact: true }).click();
   await expect(page.getByRole("button", { name: /DOS save test/ })).toBeVisible();
   await page.getByRole("button", { name: /DOS save test/ }).click();
-  await page.getByRole("button", { name: "Open profile", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Open profile “Autosave validation”", exact: true })
+    .click();
   const latest = await link.getAttribute("href");
   expect(await (await page.request.get(latest ?? "")).text()).toBe("THIRD\r\n");
 });

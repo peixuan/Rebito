@@ -137,7 +137,7 @@ export async function startSan3Session(
   await page.getByLabel("Search games").fill(game.title);
   const titleText = page.getByText(game.title, { exact: true });
   await page.locator(".shelf-game").filter({ has: titleText }).click();
-  await page.getByRole("button", { name: "Open profile", exact: true }).click();
+  await page.getByRole("button", { name: `Open profile “${profile.name}”`, exact: true }).click();
   await page.getByRole("button", { name: "Start game", exact: true }).click();
   return { profile, history, publishMemory };
 }

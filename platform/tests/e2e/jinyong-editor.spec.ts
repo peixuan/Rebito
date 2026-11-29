@@ -53,7 +53,9 @@ test("associates the original editor and preserves bilingual drafts across nativ
   await page.getByRole("button", { name: /Jinyong editor test/ }).click();
   await page.getByLabel("Profile name").fill("Original Jinyong editing");
   await page.getByRole("button", { name: "Create profile", exact: true }).click();
-  await page.getByRole("button", { name: "Open profile", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Open profile “Original Jinyong editing”", exact: true })
+    .click();
   const original = Buffer.from(jinyongFixture());
   original.writeInt16LE(2, 0x360);
   const files = [1, 2, 3].flatMap((slot) => [

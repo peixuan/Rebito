@@ -45,7 +45,7 @@ test("associates the MD editor and applies bilingual drafts to the paused runnin
   await page.getByRole("button", { name: /PS4 memory editor fixture/ }).click();
   await page.getByLabel("Profile name").fill("Memory editing");
   await page.getByRole("button", { name: "Create profile", exact: true }).click();
-  await page.getByRole("button", { name: "Open profile", exact: true }).click();
+  await page.getByRole("button", { name: "Open profile “Memory editing”", exact: true }).click();
   await page.getByRole("button", { name: "Start game", exact: true }).click();
   const capture = page.getByRole("button", { name: "Capture for editing", exact: true });
   await expect(capture).toBeEnabled({ timeout: 30_000 });

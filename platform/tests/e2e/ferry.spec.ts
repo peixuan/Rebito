@@ -30,7 +30,7 @@ test("plays the documented ferry crossing and restores its landing in a new sess
   await selectGame.click();
   await page.getByLabel("Profile name").fill("Ferry crossing");
   await page.getByRole("button", { name: "Create profile", exact: true }).click();
-  const open = page.getByRole("button", { name: "Open profile", exact: true });
+  const open = page.getByRole("button", { name: "Open profile “Ferry crossing”", exact: true });
   const start = page.getByRole("button", { name: "Start game", exact: true });
   await open.click();
   await start.click();

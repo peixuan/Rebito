@@ -67,7 +67,7 @@
   "library.empty": "游戏库还是空的。请管理员导入游戏后刷新。",
   "library.noMatches": "没有匹配的游戏。",
   "library.profileHelp": "可以为不同周目分别创建进度，历史存档只属于你的账号。",
-  "library.openProfile": "打开进度",
+  "library.openProfile": "打开个人进度“{name}”",
   "library.profileName": "进度名称",
   "library.profileExample": "例如：第一周目",
   "library.createProfile": "新建进度",

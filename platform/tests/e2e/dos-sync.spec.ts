@@ -37,11 +37,7 @@ test("synchronizes live DOS saves and editor updates without restarting the runt
   const profileName = `In-game save synchronization ${test.info().repeatEachIndex}`;
   await page.getByLabel("Profile name").fill(profileName);
   await page.getByRole("button", { name: "Create profile", exact: true }).click();
-  await page
-    .getByText(profileName, { exact: true })
-    .locator("..")
-    .getByRole("button", { name: "Open profile", exact: true })
-    .click();
+  await page.getByRole("button", { name: `Open profile “${profileName}”`, exact: true }).click();
   await expect(page.getByText(/back it up before importing/)).toBeVisible();
   await page.getByLabel("Save files").setInputFiles({
     name: "KOUKAI2.DAT",

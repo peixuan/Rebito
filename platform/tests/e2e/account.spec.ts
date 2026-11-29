@@ -45,7 +45,9 @@ test("registers, retains a session, reports a bad password and logs out", async 
   await page.reload();
   await expect(page.locator(".account-actions")).toContainText("Browser tester");
   await expect(source).toBeVisible();
-  await page.locator(".user-menu summary").click();
+  const accountMenu = page.locator(".user-menu summary");
+  await expect(accountMenu).toHaveAccessibleName("Signed in Browser tester");
+  await accountMenu.click();
   await page.getByRole("button", { name: "Sign out" }).click();
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill("incorrect-password-123");

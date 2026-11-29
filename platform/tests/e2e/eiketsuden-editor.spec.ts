@@ -59,7 +59,9 @@ test("edits paired DOS saves with bounded bilingual drafts and read-only referen
   await page.getByRole("button", { name: /Eiketsuden editor test/ }).click();
   await page.getByLabel("Profile name").fill("Original Eiketsuden editing");
   await page.getByRole("button", { name: "Create profile", exact: true }).click();
-  await page.getByRole("button", { name: "Open profile", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Open profile “Original Eiketsuden editing”", exact: true })
+    .click();
   const original = Buffer.from(eiketsudenFixture());
   original[1702] = 254; // Preserve an unknown item unless that slot is explicitly replaced.
   const files = [0, 4].flatMap((slot) => [

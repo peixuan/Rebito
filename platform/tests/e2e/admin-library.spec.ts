@@ -58,7 +58,9 @@ test("publishes a DOS game from the administrator page and retains a rejected dr
   await page.getByRole("button", { name: /Browser upload validation/ }).click();
   await page.getByLabel("Profile name").fill("Uploaded game acceptance");
   await page.getByRole("button", { name: "Create profile", exact: true }).click();
-  await page.getByRole("button", { name: "Open profile", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Open profile “Uploaded game acceptance”", exact: true })
+    .click();
   await page.getByRole("button", { name: "Start game", exact: true }).click();
   const save = page.getByRole("button", { name: "Save to account", exact: true });
   await expect(save).toBeEnabled({ timeout: 30_000 });
@@ -145,7 +147,9 @@ for (const [system, extension, fixture] of [
     await page.getByRole("button", { name: new RegExp(title) }).click();
     await page.getByLabel("Profile name").fill("Console upload acceptance");
     await page.getByRole("button", { name: "Create profile", exact: true }).click();
-    await page.getByRole("button", { name: "Open profile", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Open profile “Console upload acceptance”", exact: true })
+      .click();
     await page.getByRole("button", { name: "Start game", exact: true }).click();
     await expect(page.getByRole("button", { name: "Pause game", exact: true })).toBeEnabled({
       timeout: 30_000,

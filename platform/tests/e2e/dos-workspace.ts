@@ -46,11 +46,7 @@ export async function openDosWorkspace(page: Page, name: string, session?: strin
   await page.getByRole("button", { name: /DOS save test/ }).click();
   await page.getByLabel("Profile name").fill(name);
   await page.getByRole("button", { name: "Create profile", exact: true }).click();
-  await page
-    .getByText(name, { exact: true })
-    .locator("..")
-    .getByRole("button", { name: "Open profile", exact: true })
-    .click();
+  await page.getByRole("button", { name: `Open profile “${name}”`, exact: true }).click();
   await page.getByRole("button", { name: "Start game", exact: true }).click();
   await expect(page.getByRole("button", { name: "Pause game", exact: true })).toBeEnabled({
     timeout: 30_000,

@@ -105,7 +105,7 @@ onBeforeUnmount(() => {
           <span>{{ t(night ? "app.day" : "app.night") }}</span>
         </button>
         <details v-if="user" ref="account" class="user-menu" @keydown.esc="closeFromKeyboard">
-          <summary ref="toggle" :aria-label="t('app.accountMenu', { name: user.name })">
+          <summary ref="toggle" :aria-description="t('app.accountMenu', { name: user.name })">
             <span class="signed-in">{{ t("app.signedIn") }}</span>
             <span class="user-name">{{ user.name }}</span>
           </summary>

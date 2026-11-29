@@ -25,8 +25,7 @@ const emit = defineEmits<{
       <button
         type="button"
         class="profile-link"
-        :aria-label="t('library.openProfile')"
-        :aria-description="profile.name"
+        :aria-label="t('library.openProfile', { name: profile.name })"
         @click="emit('open', game, profile)"
       >
         {{ profile.name }}

@@ -100,11 +100,7 @@ test("keeps a real console alive while translating its controller guide", async 
   const profileName = `Locale runtime retention ${randomUUID()}`;
   await page.getByLabel("Profile name").fill(profileName);
   await page.getByRole("button", { name: "Create profile", exact: true }).click();
-  await page
-    .locator(".profile-row")
-    .filter({ has: page.getByText(profileName, { exact: true }) })
-    .getByRole("button", { name: "Open profile", exact: true })
-    .click();
+  await page.getByRole("button", { name: `Open profile “${profileName}”`, exact: true }).click();
   await page.getByRole("button", { name: "Start game", exact: true }).click();
   await expect(page.getByRole("button", { name: "Pause game", exact: true })).toBeEnabled();
   await page.frameLocator("iframe").locator("canvas").click();

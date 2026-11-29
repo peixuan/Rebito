@@ -115,7 +115,9 @@ test("edits an uploaded game without uploading again and runs the derived DOS re
   await page.getByRole("button", { name: /Reconfigured release/ }).click();
   await page.getByLabel("Profile name").fill("New release validation");
   await page.getByRole("button", { name: "Create profile", exact: true }).click();
-  await page.getByRole("button", { name: "Open profile", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Open profile “New release validation”", exact: true })
+    .click();
   await page.getByRole("button", { name: "Start game", exact: true }).click();
   const save = page.getByRole("button", { name: "Save to account", exact: true });
   await expect(save).toBeEnabled({ timeout: 30_000 });
