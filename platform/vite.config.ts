@@ -28,5 +28,15 @@ export default defineConfig({
     emptyOutDir: true,
     rolldownOptions: { input: ["index.html", "runtime.html"] },
   },
-  server: { host: "127.0.0.1", proxy: { "/api": "http://127.0.0.1:3000" } },
+  server: {
+    host: "127.0.0.1",
+    headers: {
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Cross-Origin-Embedder-Policy": "require-corp",
+    },
+    proxy: {
+      "/api": "http://127.0.0.1:3000",
+      "/THIRD_PARTY_NOTICES.txt": "http://127.0.0.1:3000",
+    },
+  },
 });
