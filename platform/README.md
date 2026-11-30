@@ -75,7 +75,7 @@ The build checks their contents against the committed hashes on every run.
 The integration tests create randomly named databases. The test service publishes
 PostgreSQL on loopback and uses temporary storage. Keep personal data out of it.
 CI pulls the same pinned database digest from Docker Hub if the ECR mirror is
-unavailable. To use that fallback locally, set `TEST_IMAGE_REGISTRY=docker.io/library`.
+unavailable. To use that fallback locally, set `POSTGRES_IMAGE_REGISTRY=docker.io/library`.
 The test runner uses up to four workers because the suites share the same test
 disk and database service. Keep each full test run on its own PostgreSQL service.
 

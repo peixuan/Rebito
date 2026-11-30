@@ -84,14 +84,9 @@ jobs:
           persist-credentials: false
       - name: Start the pinned test database
         run: |
-          for registry in public.ecr.aws/docker/library docker.io/library; do
-            export TEST_IMAGE_REGISTRY="$registry"
-            if docker compose -f compose.test.yaml pull database; then
-              docker compose -f compose.test.yaml up -d --pull never --wait --wait-timeout 60 database
-              exit $?
-            fi
-          done
-          exit 1
+          POSTGRES_IMAGE_REGISTRY=$(bash ../.github/scripts/pull-postgres.sh compose.test.yaml)
+          export POSTGRES_IMAGE_REGISTRY
+          docker compose -f compose.test.yaml up -d --pull never --wait --wait-timeout 60 database
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: ${{ matrix.node }}
@@ -130,6 +125,10 @@ jobs:
         with:
           node-version: '24'
       - run: node scripts/configure.mjs
+      - name: Fetch the pinned database for startup and rollback tests
+        run: |
+          registry=$(bash ../.github/scripts/pull-postgres.sh compose.yaml)
+          echo "POSTGRES_IMAGE_REGISTRY=$registry" >> "$GITHUB_ENV"
       - run: docker compose up -d --build --wait --wait-timeout 180
       - run: docker compose exec -T app node --input-type=module < scripts/check-runtime-image.mjs
       - name: Audit installed runtime dependencies without exceptions
@@ -145,7 +144,7 @@ jobs:
           node scripts/container-smoke.mjs < "$RUNNER_TEMP/retro-account.json"
       - name: Exercise deployment rollback with isolated volumes
         run: |
-          sudo python3 -B deploy/restore_drill.py --platform "$PWD" \
+          sudo --preserve-env=POSTGRES_IMAGE_REGISTRY python3 -B deploy/restore_drill.py --platform "$PWD" \
             --image "$(docker compose images --quiet app)"
       - if: always()
         run: docker compose down

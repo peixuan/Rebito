@@ -6,6 +6,9 @@ generate local settings. A direct installation uses the
 Runtime images are pinned by digest from
 the public Amazon ECR mirror of Docker Official Images; application dependencies
 are pinned by `package-lock.json`. No game data is embedded in the image.
+For a new installation, set `POSTGRES_IMAGE_REGISTRY=docker.io/library` if the
+ECR mirror is unavailable. Both registries use the same pinned PostgreSQL digest.
+Keep the chosen image reference stable on an existing deployment.
 
 For a small Linux server, the optional [single-host deployer](deploy/README.md)
 polls protected main after CI, takes consistent rollback copies and deploys without
