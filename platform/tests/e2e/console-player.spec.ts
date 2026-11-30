@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import type { Profile, Revision } from "../../src/storage/revisions.ts";
 import { useSession } from "./session.ts";
@@ -25,8 +25,11 @@ test("publishes a console snapshot and resumes it through the same-page workspac
     .click();
   const start = page.getByRole("button", { name: "Start game" });
   const save = page.getByRole("button", { name: "Save to account" });
-  await start.click();
-  await expect(save).toBeEnabled({ timeout: 30_000 });
+  async function startGame() {
+    await start.click();
+    await expect(save).toBeEnabled({ timeout: 30_000 });
+  }
+  await startGame();
   const frame = page.frameLocator("iframe");
   await frame.locator("canvas").click();
   await page.keyboard.press("z", { delay: 100 });
@@ -50,9 +53,25 @@ test("publishes a console snapshot and resumes it through the same-page workspac
     await page.request.get(`/api/profiles/${profile.id}/revisions`)
   ).json();
   expect(stopped.length).toBe(revisions.length + 1);
-  expect(stopped[0]?.parentId).toBe(revisions[0]?.id);
-  await start.click();
-  await expect(save).toBeEnabled();
+  const checkpoint = stopped[0];
+  if (!checkpoint) throw new Error("Missing stopped revision");
+  expect(checkpoint.parentId).toBe(revisions[0]?.id);
+  const restored = checkpoint.manifest.artifacts.map(async ({ name, sha256 }) => {
+    const response = await page.waitForResponse((entry) => {
+      const url = new URL(entry.url());
+      return (
+        url.pathname === `/api/revisions/${checkpoint.id}/file` &&
+        url.searchParams.get("name") === name
+      );
+    });
+    expect(response.status()).toBe(200);
+    expect(
+      createHash("sha256")
+        .update(await response.body())
+        .digest("hex"),
+    ).toBe(sha256);
+  });
+  await Promise.all([...restored, startGame()]);
   await expect(frame.locator("canvas")).toBeVisible();
   await save.click();
   await expect(page.getByRole("status")).toContainText("saved to your account");
