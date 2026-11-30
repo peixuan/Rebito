@@ -5,9 +5,10 @@ Updated: 2026-11-30 (Asia/Shanghai).
 ## Reviewing the source
 
 Start with the [review guide](REVIEWING.md), the [player guide](../../platform/PLAYING.md)
-or the [development setup](../../platform/README.md). The [local review record](OPEN_SOURCE_REVIEW.md#2026-11-30-local-source-review)
-identifies the tested application revision and separates its results from earlier
-published history. Use the [original ferry demo](../../platform/examples/ferry/README.md)
+or the [development setup](../../platform/README.md). The [follow-up source review](OPEN_SOURCE_REVIEW.md#2026-11-30-follow-up-review-of-public-main)
+records the checked revision and regressions for live edit recovery, launch cancellation,
+DOS configuration, offline cleanup, startup I/O and release admission.
+Use the [original ferry demo](../../platform/examples/ferry/README.md)
 to reproduce gameplay and private save behavior on an empty installation.
 
 The embedded DOS frontend uses focused canvas input and skips the browser's

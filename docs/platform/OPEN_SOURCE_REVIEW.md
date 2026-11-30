@@ -1,5 +1,82 @@
 # Public source readiness review
 
+## 2026-11-30 follow-up review of public main
+
+The starting point was public `main` at `3f26d4c06de43c7c988a41eca951b34766059a76`.
+The final application change was `e7a14371987894bfe6d15aa6e5d77478032b64d8`.
+The browser regression suite was revised at `b46c834d830300c3ec008019f6a8ee238afbe5bc`.
+The inventory covered all 740 tracked files, including 582 TypeScript, JavaScript
+and Vue files and nine Python files. The six browser, server and command-line
+entry points reached all 266 implementation modules through imports, including
+type imports. Manual review traced authentication, game publication, save ownership
+and retention, emulator startup and recovery, editor writes, and deployment
+admission and rollback.
+
+| Finding | Regression evidence |
+| --- | --- |
+| The release runner accepted a revision with no Python CodeQL result. | [Admission tests](../../platform/deploy/check_release_test.py) reject that check set. GitHub reported successful Actions, JavaScript/TypeScript and Python analyses on the public base. |
+| A committed live edit could lose its HTTP response and leave DOS running with the old bytes. | A [real DOS test](../../platform/tests/e2e/editor-receipt.spec.ts) drops the response after the server commits, verifies the game stays paused and reloads the edited value. An explicit quota rejection allows play to resume. |
+| Stop did nothing while the game file was still downloading. | The [startup test](../../platform/tests/e2e/player-startup.spec.ts) watches the request abort, then plays the same profile. All files of a starting revision share its cancellation signal. |
+| The DOS configuration form represented only part of a legacy configuration as editable. | [Library tests](../../platform/tests/library/configuration.test.ts) cover mixer settings, repeated startup sections and duplicate CPU directives. A rename preserves the entire original configuration. |
+| Offline cleanup could select a catalog-listed game with a temporary filename and miss interrupted writes beside the catalog. | [Maintenance tests](../../platform/tests/storage/maintenance.test.ts) check the preview, collection and retained game bytes in a disposable store. A malformed catalog prevents deletion. |
+| Startup read and hashed a populated game library twice. | A [startup regression](../../platform/tests/server/library-startup.test.ts) counts one verified load and checks that a subsequent start rejects a same-length damaged asset. |
+
+In a separate cold-start comparison, a catalog of 32 synthetic one-MiB entries
+caused 64 MiB of asset reads on the public base and 32 MiB on the reviewed code.
+Both instances reached readiness against real PostgreSQL. These are bytes read
+by the application. Filesystem caching affects physical disk traffic.
+
+Five save and memory editors were also checked against independent expected bytes
+using synthetic data. Each ran ten values for one field against both an ordinary
+byte array and an offset buffer. All 100 outputs matched the full expected array,
+and the input and its surrounding bytes were preserved. For NES, 201 synthetic
+byte, word and packed-decimal rules mapped back to their original RAM addresses.
+These checks cover representative fields. Game-specific coverage and compatibility
+evidence live in the [editor tests](../../platform/tests/editors) and [platform status](STATUS.md).
+
+Both Windows (Node 26.13.0) and Linux (Node 24.22.3) passed formatting, type checks,
+all 1,005 application tests and a production build against disposable PostgreSQL.
+Five test accounts each saved two files concurrently. Racing two writes against
+each account's original revision produced one success and one conflict per account.
+Cross-account downloads were denied. Deleting one player's profile returned their
+byte and revision totals to zero. The other four could still download the shared bytes.
+The [concurrency harness](../../platform/scripts/load-five-users.mjs) and
+[transaction tests](../../platform/tests/storage/revisions.test.ts) exercise admission
+and competing writes in a local installation.
+
+Twelve browser accessibility scans covered sign-in, library and game views in
+English and Chinese, using light and dark themes and widths from 320 to 1180 CSS
+pixels. The scans found no WCAG 2/2.1 A/AA violations or horizontal overflow in
+those views. Phone and tablet dimensions were emulated.
+
+The first Linux browser pass found that the NES restore test gave the running
+game five seconds to become ready on its second launch, while its initial launch
+allowed thirty. The [updated test](../../platform/tests/e2e/console-player.spec.ts)
+uses the same readiness check at both starts and verifies the downloaded digest
+of each restored file. The revised test passed three consecutive Linux runs.
+The first full runs finished at 109/110 on Windows and 107/110 on Linux.
+The other three failures occurred when the focused runs shared the first runs'
+Playwright output directories and removed active traces. In separate clean
+checkouts at `b46c834`, all 110 browser tests passed on Windows (24.0 minutes)
+and Linux (24.3 minutes), with Chromium's sandbox enabled and no skips or retries.
+
+All 26 repository and 36 deployment tests passed. The
+[container checks](../../.github/workflows/platform.yml) verified private save
+bytes after restart and recovered the original database and save volume following
+a failed cutover. The development and installed production dependency audits each
+reported zero known vulnerabilities at the time of review. Gitleaks examined the
+source archive and reachable history. All 2,703 distinct file revisions reachable
+at `b46c834` were text. The 749 historical paths included no ROM, BIOS, save,
+executable, key or archive filename extensions checked by the review.
+The three published documentation screenshots matched
+their [recorded SHA-256 values](../screenshots/README.md#verify-a-copy). The
+documented first-run command created fresh settings and refused to overwrite them.
+Two builds of the [original ferry demo](../../platform/examples/ferry) produced
+byte-identical four-file archives.
+
+All runtime and data checks used local fixtures. A production update of the host
+admission policy uses the [deployer installation procedure](../../platform/deploy/README.md#host-setup).
+
 ## 2026-11-30 local source review
 
 The public base was `6845dd8571cbbd4973aa5b9a5c99d4c49a228fd8`. Both full
