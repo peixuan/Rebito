@@ -53,8 +53,10 @@ it("provisions players on a closed site and enforces live role changes in existi
     expect((await post(path, player)).statusCode).toBe(401);
     expect((await post(path, player, owner, "https://outside.test")).statusCode).toBe(403);
     expect((await post(path, { ...player, administrator: true }, owner)).statusCode).toBe(400);
-    const created = await post(path, player, owner);
-    expect(created.statusCode).toBe(201);
+    const attempts = await Promise.all(Array.from({ length: 4 }, () => post(path, player, owner)));
+    expect(attempts.map((r) => r.statusCode).sort()).toEqual([201, 409, 409, 409]);
+    const created = attempts.find((r) => r.statusCode === 201);
+    if (!created) throw new Error("Missing created account");
     expect(created.headers["set-cookie"]).toBeUndefined();
     const id = created.json().id;
     expect(

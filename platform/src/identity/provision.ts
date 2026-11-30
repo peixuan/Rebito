@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { isAPIError } from "better-auth/api";
 import type { Pool } from "pg";
 import { z } from "zod";
 import type { ServerConfig } from "../server/config.ts";
@@ -19,11 +20,22 @@ export function accountProvisioner(config: ServerConfig, database: Pool) {
     emailAndPassword: { ...options.emailAndPassword, autoSignIn: false },
   });
   return async (data: z.infer<typeof newAccount>) => {
-    const { user } = await auth.api.signUpEmail({ body: data });
+    let createdId: string;
+    try {
+      const { user } = await auth.api.signUpEmail({ body: data });
+      createdId = user.id;
+    } catch (cause) {
+      // Two signups can both pass the initial lookup. Only a persisted winner confirms a duplicate.
+      if (isAPIError(cause) && cause.body?.code === "FAILED_TO_CREATE_USER") {
+        const existing = await database.query('SELECT 1 FROM "user" WHERE email=$1', [data.email]);
+        if (existing.rowCount) return undefined;
+      }
+      throw cause;
+    }
     // Better Auth may synthesize a response to hide an existing address from signups.
     const saved = await database.query<{ id: string }>(
       'SELECT id FROM "user" WHERE id=$1 AND email=$2',
-      [user.id, data.email],
+      [createdId, data.email],
     );
     return saved.rows[0]?.id;
   };
