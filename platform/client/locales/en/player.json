@@ -1,6 +1,7 @@
 {
   "player.failed": "The emulator encountered an error.",
   "player.conflict": "Your account has newer progress. The local game is paused and retained. Save it as a separate profile, or discard it to use the cloud revision.",
+  "player.editUnconfirmed": "The server could not confirm whether it saved your edit. The game is paused. Keep the local progress in a separate profile, or discard it and reload the cloud save.",
   "player.refreshRequired": "Refresh the save and try again.",
   "player.notReady": "The emulator window is not ready.",
   "player.startTimeout": "The emulator took too long to start. Stop it and try again.",

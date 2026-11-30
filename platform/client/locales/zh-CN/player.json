@@ -1,6 +1,7 @@
 {
   "player.failed": "模拟器运行失败。",
   "player.conflict": "账号中已有较新的进度。本地游戏已保留并暂停，可以另存为新进度，或放弃本地后使用云端版本。",
+  "player.editUnconfirmed": "无法确认服务器是否已保存这次修改。游戏已暂停。可以把本地进度另存为新进度，也可以放弃本地进度并重新载入云端存档。",
   "player.refreshRequired": "请刷新存档后重试。",
   "player.notReady": "模拟器窗口尚未就绪。",
   "player.startTimeout": "模拟器启动超时，请停止后重试。",

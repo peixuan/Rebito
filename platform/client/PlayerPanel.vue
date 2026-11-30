@@ -88,12 +88,12 @@ function runtimeErrorText(cause: unknown) {
     ? errorText(cause)
     : (displayMessage(cause) ?? message("player.failed"));
 }
-function markConflict() {
+function markConflict(reason = message("player.conflict")) {
   snapshotSession.invalidate();
   handle?.pause();
   paused.value = true;
   conflict.value = true;
-  error.value = message("player.conflict");
+  error.value = reason;
 }
 async function perform(action: () => Promise<void>) {
   busy.value = true;
@@ -280,6 +280,16 @@ async function applyPendingEdit() {
     }
   });
 }
+function editReceiptUncertain(cause: unknown) {
+  if (!(cause instanceof ApiError)) return true;
+  // These storage responses explicitly reject publication before the head changes.
+  if (
+    cause.status === 507 &&
+    ["quota_exceeded", "site_quota_exceeded", "disk_space_low"].includes(cause.message)
+  )
+    return false;
+  return cause.status === 408 || cause.status >= 500;
+}
 async function publishEdit(revisionId: string, files: string[], publish: () => Promise<Revision>) {
   const current = handle;
   if (!current && captureRequired.value)
@@ -317,6 +327,8 @@ async function publishEdit(revisionId: string, files: string[], publish: () => P
     if (current.snapshot && !prepared) snapshotSession.invalidate();
     // A competing DOS save may already have retired the revision we were editing.
     if (cause instanceof ApiError && (cause.status === 409 || cause.status === 404)) markConflict();
+    else if (prepared && editReceiptUncertain(cause))
+      markConflict(message("player.editUnconfirmed"));
     else if (resume && !current.snapshot) {
       current.resume();
       paused.value = false;

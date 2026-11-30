@@ -76,6 +76,9 @@ The player retains its runtime and offers two explicit choices:
 An externally imported/restored head also pauses the old runtime instead of
 silently closing it. A failed editor writeback has a separate retry: the cloud
 revision already exists, so retries write that group locally without republishing.
+If the editor's publication response is lost, the cloud may already contain the edit.
+The running game stays paused. Resolve the draft and keep the local runtime in a separate
+profile, or explicitly discard local play and reload the current cloud revision.
 
 ## Multi-file consistency and compatibility
 
