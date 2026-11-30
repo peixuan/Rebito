@@ -50,7 +50,7 @@ afterAll(async () => {
   if (directory) await rm(directory, { recursive: true, force: true });
 });
 
-it("shares the private API limit across library and quota routes without blocking other users", async () => {
+it("shares the account limit across private routes without blocking other users", async () => {
   const cover = "/api/games/missing/cover/missing";
   const routes = [
     { method: "GET", url: "/api/games" },
@@ -58,6 +58,9 @@ it("shares the private API limit across library and quota routes without blockin
     { method: "POST", url: "/api/admin/games/missing/cover" },
     { method: "GET", url: "/api/admin/deletions" },
     { method: "POST", url: "/api/admin/games" },
+    { method: "POST", url: "/api/admin/accounts" },
+    { method: "POST", url: "/api/admin/accounts/lookup" },
+    { method: "POST", url: "/api/admin/accounts/role" },
     { method: "GET", url: "/api/admin/save-quotas" },
     { method: "POST", url: "/api/admin/save-quotas" },
   ] as const;
@@ -92,10 +95,12 @@ it("shares the private API limit across library and quota routes without blockin
     expect(Number(blocked.headers["retry-after"])).toBeGreaterThan(0);
   }
   const other = await app.inject({
-    method: "GET",
-    url: "/api/admin/save-quotas",
-    headers: { cookie: cookies.other },
+    method: "POST",
+    url: "/api/admin/accounts/lookup",
+    headers: { origin, cookie: cookies.other },
+    payload: { email: "player@example.test" },
   });
   expect(other.statusCode).toBe(200);
+  expect(other.json().administrator).toBe(false);
   expect(Number(other.headers["x-ratelimit-remaining"])).toBe(239);
 }, 30_000);
