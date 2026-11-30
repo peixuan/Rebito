@@ -1,6 +1,9 @@
 # Container deployment
 
-Requires Docker Engine with Compose v2. Runtime images are pinned by digest from
+Use Docker Engine or Docker Desktop with Compose v2, and Node.js 24 or 26 to
+generate local settings. A direct installation uses the
+[Node.js and PostgreSQL build](README.md#build-and-run-without-docker).
+Runtime images are pinned by digest from
 the public Amazon ECR mirror of Docker Official Images; application dependencies
 are pinned by `package-lock.json`. No game data is embedded in the image.
 

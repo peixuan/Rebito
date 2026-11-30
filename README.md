@@ -56,7 +56,10 @@ fictional account. See the [capture notes](docs/screenshots/README.md).
 
 ## Run locally
 
-Install Docker Engine or Docker Desktop, Compose v2, and Node.js 24 or 26.
+Choose the [direct Node.js and PostgreSQL build](platform/README.md#build-and-run-without-docker)
+for an existing database, or use the following Docker quick start for an isolated
+installation. The latter requires Docker Engine or Docker Desktop, Compose v2,
+and Node.js 24 or 26 for setup.
 
 ```sh
 cd platform

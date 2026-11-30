@@ -4,6 +4,54 @@ Use the [container guide](DEPLOYMENT.md) to run a personal installation. The
 instructions here are for working on the source. The [review guide](../docs/platform/REVIEWING.md)
 traces one save through the system and points to tests for each boundary.
 
+## Build and run without Docker
+
+Use Node.js 24 or 26 with npm, Git, and a running PostgreSQL 18 server with its
+client commands available. The application can use a database on another host.
+A clean build needs internet access to the npm registry and the pinned runtime
+sources. From a fresh checkout:
+
+```sh
+cd platform
+npm ci --ignore-scripts
+npm run build
+node scripts/configure.mjs
+```
+
+Keep this terminal in `platform/`. The build produces `dist/client/` and
+`dist/server/main.js`. The last command creates a private `.env` for local use.
+It refuses to overwrite existing settings. The generated `DATABASE_URL` points
+to the local database `retro` with the generated `DATABASE_PASSWORD`.
+
+On a new PostgreSQL installation, run these commands as a database administrator
+with permission to create roles and databases. Enter the generated
+`DATABASE_PASSWORD` at the password prompt. These commands create the application
+database identity. Website players are created separately in the browser.
+
+```sh
+createuser --pwprompt --no-superuser --no-createdb --no-createrole retro
+createdb --owner=retro retro
+psql --dbname=postgres --command="REVOKE ALL ON DATABASE retro FROM PUBLIC"
+```
+
+For a database you already own, set `DATABASE_URL` in `.env` to that database's
+connection URL. Its role must be able to create tables in the application schema.
+Add `INITIAL_ADMIN_EMAIL` and `INITIAL_ADMIN_PASSWORD` to `.env` for the first
+administrator. Choose a new password of 12–128 characters. Keep `.env` and the
+writable data directory private. Start the built app from the same directory:
+
+```sh
+node --env-file=.env dist/server/main.js
+```
+
+Open <http://localhost:3000/health/ready> and look for `{"status":"ok"}`, then
+sign in at <http://localhost:3000>. Open **Game management → Accounts** to create
+a player. Remove the initial administrator credentials from the environment after
+the first successful sign-in. Keep the authentication secret, database URL and
+data directory for subsequent starts. The default data directory is
+`platform/.data/`. Follow [deployment](DEPLOYMENT.md) for HTTPS and
+[operations](OPERATIONS.md) for backups of both the database and files.
+
 ## Install
 
 Use a Git checkout, Node.js 24 or 26, npm, and Docker with Compose v2. The
