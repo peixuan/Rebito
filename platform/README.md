@@ -51,8 +51,10 @@ dependency audit. For a single suite, for example, run
 `npx vitest run tests/storage/revisions.test.ts`.
 
 Browser tests start the compiled application and a local test identity provider.
-For an installed Chrome, set `PLAYWRIGHT_CHANNEL=chrome` in your shell. You can
-also install Playwright's Chromium with `npx playwright install chromium`.
+Install the full browser with `npx playwright install chromium`. The default
+Chromium channel supports the security test that reads the launch flags from
+`chrome://version`. To use an existing Google Chrome installation instead,
+set `PLAYWRIGHT_CHANNEL=chrome` in your shell.
 Then run:
 
 ```sh

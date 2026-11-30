@@ -7,9 +7,9 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:4317",
     locale: "en-US",
+    channel: process.env.PLAYWRIGHT_CHANNEL || "chromium",
     trace: "retain-on-failure",
     launchOptions: { chromiumSandbox: true },
-    ...(process.env.PLAYWRIGHT_CHANNEL ? { channel: process.env.PLAYWRIGHT_CHANNEL } : {}),
   },
   webServer: [
     {
