@@ -19,6 +19,8 @@ Name sources: [Li Qingzhao's Ru Meng Ling](https://zh.wikisource.org/zh-hans/如
 Games run on players' devices. The server handles authentication, the game library,
 save revisions and optional game-specific save editors.
 
+![The Rebito library with platform filters, three original demos and the River crossing profile](https://github.com/peixuan/Rebito/releases/download/docs-images-2026-11-30/library.png)
+
 ## Features and scope
 
 - Play DOS, FC/NES, SFC/SNES, GB, GBA, Sega MD/Genesis, Master System, Game Gear
@@ -41,6 +43,16 @@ Compatibility depends on the game release and emulator core. Windows games and
 durable offline saving remain outside the current release. The [player guide](platform/PLAYING.md)
 covers controls, saving and recovery. See [verified scope](docs/platform/STATUS.md)
 for runtime evidence and known limits.
+
+## Inside a game
+
+![Rebito Ferry running in the DOS player with save, backup and pause controls above the river scene](https://github.com/peixuan/Rebito/releases/download/docs-images-2026-11-30/player.png)
+
+The example starts at Lantern Quay. Type `EAST` and press Enter to cross to
+Reed Landing. You can reopen that crossing from the same private profile.
+The [player guide](platform/PLAYING.md) shows the on-screen keyboard on a phone.
+All screenshots use original programs, the platform's own illustrations and a
+fictional account. See the [capture notes](docs/screenshots/README.md).
 
 ## Run locally
 

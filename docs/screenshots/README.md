@@ -59,6 +59,11 @@ save files and build output stay outside Git.
 
 ## Verify a copy
 
+Download the three PNGs from the [documentation image release](https://github.com/peixuan/Rebito/releases/tag/docs-images-2026-11-30).
+The README and player guide use the same files. Publish a new dated image set
+and update the links when replacing a capture so earlier documentation still
+shows the version it describes.
+
 The reviewed PNGs contain no text or location metadata. From the image directory,
 compare `sha256sum *.png` or PowerShell's `Get-FileHash *.png` with these values.
 Font rendering and the date displayed in the library can vary on another machine.
