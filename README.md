@@ -136,6 +136,9 @@ JavaScript and WASM copies to browsers, so distribution and corresponding-source
 obligations still apply. See [licensing](docs/platform/LICENSING.md) and the
 [runtime source review](docs/platform/RUNTIME_SOURCE_REVIEW.md) for evidence and limits.
 
+The [source-only release guide](docs/platform/LICENSING.md#what-a-source-only-release-delivers)
+also covers local Docker builds, distributing an image and delivering WASM to a player's browser.
+
 The repository supplies no commercial games, vendor BIOS, system images, game saves
 or legacy editor executable. Tests generate original minimal programs and synthetic
 saves at runtime. Do not attach game files you cannot redistribute to issues, pull

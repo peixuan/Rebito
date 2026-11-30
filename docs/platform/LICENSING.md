@@ -22,6 +22,19 @@ container releases. Noncommercial intent is not an extra clause in the project's
 AGPL and does not resolve conflicting third-party terms. Existing runtime bindings
 remain for compatibility research; their presence is not redistribution clearance.
 
+## What a source-only release delivers
+
+| Action | Material received by someone else | What to verify |
+| --- | --- | --- |
+| Publish this Git repository | Project source, Dockerfile, lockfiles, notices and original examples | Check the Git tree, history and release attachments. Retain the licenses for any incorporated code. |
+| Build the image on your own machine for your own use | The build downloads runtime assets to your machine | Follow their individual terms. Building locally does not publish a registry image. |
+| Give another operator a built image or downloadable bundle | The operator receives the included runtime binaries | Check redistribution permission and corresponding source for the exact build before sharing. |
+| Let another player run the web emulator | Their browser receives JavaScript and WASM, even on a sign-in-only site | Review the components actually sent. A private registry, login or free admission does not establish a license for the linked cores. |
+
+These distinctions follow the GPLv3 definitions of propagation and conveyance and
+its source requirements when distributing object code. See [GPLv3 sections 0,
+2, 6 and 10](https://opensource.org/license/gpl-3.0) and the component evidence below.
+
 ## Source repository versus assembled runtime
 
 The Git repository contains application source, original fixture generators,
