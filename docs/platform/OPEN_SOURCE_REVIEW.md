@@ -1,6 +1,58 @@
 # Public source readiness review
 
-Reviewed: 2026-11-17. Scope: public main at `b927ddc` and the owner's
+## 2026-11-30 local source review
+
+The public base was `6845dd8571cbbd4973aa5b9a5c99d4c49a228fd8`. Both full
+test suites and the container upgrade ran on application revision
+`f1fd8c20af39939be383078fe0450dd7fea634d5`. The longer DOS and NES runs
+kept their original emulator instances on earlier review builds. An additional
+one-hour run used that exact application revision.
+Use the [review guide](REVIEWING.md) to trace a save or reproduce a check.
+GitHub Actions records hosted results after a branch is published.
+
+| Check | Result |
+| --- | --- |
+| Application | Windows with Node 26.13.0 and Linux with Node 24.22.3 each passed lint, server and browser type checks, production builds and all 998 tests using real PostgreSQL. |
+| Browser | All 108 flows passed on both Windows Chrome 158 and Linux Chrome for Testing 158 with the Chromium sandbox enabled. A separate keyboard walkthrough signed in, created a profile and launched the ferry using Tab, typing and Enter. |
+| DOS autosave | The real DOS emulator crossed the river 120 times over four hours, alternating east and west. Each automatic upload left exactly one current revision. An independent launch recovered the last crossing and verified both stored files by SHA-256. |
+| Console history | An original NES cartridge made 60 manual saves over 90 minutes. Rotation retained ten recent points and the protected first point. Two fresh launches restored the protected green screen and the newer blue screen through the history UI. Both the native save and snapshot digests were checked. |
+| Final DOS build | A one-hour ferry session synchronized 30 alternating crossings. Every observation had one current revision. A new emulator session loaded the final west landing, and both stored files matched their recorded hashes. |
+| Policy | All 26 repository tests and 35 deployment tests passed. The dependency policy covered 340 lockfile records. npm reported zero known vulnerabilities in both the development tree and the production install at review time. |
+| Containers | A private save survived application and database restarts and a candidate upgrade. A new DOS session loaded its saved landing. The profile, release, revision and both file digests matched the pre-upgrade receipt. An injected failed deployment restored both the database and save volume. |
+| Reader setup | A clean Linux container built the illustrated source archive without a Git directory or prepopulated caches. First-run configuration, refusal to overwrite private settings, a reproducible ferry ZIP and all three screenshot digests were checked. |
+| Interface | Automated checks of 12 real views covered the two interface languages, light and dark themes and widths from 320 to 1180 CSS pixels. They detected no WCAG 2/2.1 A/AA violations or horizontal overflow in these views. The phone views used browser emulation. |
+
+Contributors can run the browser suite without choosing a browser channel.
+The full Chromium default from `809cced` passed all 108 flows again on
+Windows and Linux with the channel override unset, with no skips or retries.
+The tests inspect the running browser to verify that its sandbox is enabled.
+
+Two independent DOSBox sessions exercised an offline conflict. One device crossed
+east while offline. A second saved the west landing to the original profile.
+After reconnection, the original profile still held the west landing and the
+player recovered the east landing into a separate profile. Both native files
+were downloaded and checked. The [recovery guide](../../platform/PLAYING.md#when-saving-stops)
+explains why the disconnected tab must stay open.
+
+For the small DOS fixture, the account reported 142 bytes at all 120 crossings.
+All 210 physical storage samples found two referenced files totaling 142 bytes.
+These figures cover the example's save files. Game sizes and database overhead
+require separate capacity measurements.
+
+The [image provenance record](../screenshots/README.md) lists the project's
+original demo, cover artwork, fictional account, capture procedure and PNG hashes.
+All 22 page and asset files in the capture server's application bundle matched a clean
+build of `27ed040223de3fbc5a2ea987f3e071da57c31a37` byte for byte.
+The reviewed images contained only PNG headers, image data and end markers.
+The library and game walkthrough requested only the local application origin.
+The Git history and source archive were scanned separately. Run Gitleaks from
+the checkout or extracted archive root so its path-specific rules match the
+reviewed files. The [licensing record](LICENSING.md) documents the remaining
+limits on distributing emulator bundles and images.
+
+## 2026-11-17 published history review
+
+This review covered public main at `b927ddc` and the owner's
 baseline-preserving history correction. Hosted acceptance must match the exact
 published commit; local evidence does not replace GitHub's checks.
 
@@ -12,7 +64,7 @@ Original source uses AGPL-3.0-or-later. This source review does not clear emulat
 binaries, container releases or public runtime hosting. Read [licensing](LICENSING.md)
 and [runtime evidence](RUNTIME_SOURCE_REVIEW.md).
 
-## History and code review
+### History and code review
 
 Baseline `a20553aaf4bd0c506c8ddf8066ab74af6f9fdc03` and its ancestors remain
 unchanged. The 109 original platform steps retain their chronology; five later
@@ -40,7 +92,7 @@ translation from services. English/Simplified Chinese catalogs accompany feature
 switching languages preserves games, drafts and table state. Chinese application
 text stays in locale resources; README instructions and source/comments are English.
 
-## Verification
+### Verification
 
 The original 136 snapshots retain their 108 verified application inputs. Four added
 dependency preparations pass application checks; two npm bootstrap steps pass
@@ -86,7 +138,7 @@ Dependency review covers 340 locked records. Vue I18n and its Vite plugin add 60
 without changing prior versions. Bundled notices are retained and there is no CSP
 relaxation or eval exception. Distribution obligations remain separate below.
 
-## Commit accounting and dates
+### Commit accounting and dates
 
 Subjects are concise, single-line Conventional Commits. Identity is preserved.
 Original author and committer dates are recovered from source history, not the
@@ -104,7 +156,7 @@ Only the approved canonical legal texts and `platform/package-lock.json` may exc
 exception does not cover other changes. Authored notices count. Dependency preparation
 remains installable; its purpose is recorded in the [engineering log](ENGINEERING_LOG.md).
 
-## GitHub and distribution
+### GitHub and distribution
 
 At review, public main `b927ddc` had passing platform and CodeQL checks. GitHub
 recognized AGPL-3.0; `NOTICE` retains the or-later grant. Private reporting,

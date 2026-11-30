@@ -1,6 +1,21 @@
 # Platform work status
 
-Updated: 2026-11-27 (Asia/Shanghai).
+Updated: 2026-11-30 (Asia/Shanghai).
+
+## Reviewing the source
+
+Start with the [review guide](REVIEWING.md), the [player guide](../../platform/PLAYING.md)
+or the [development setup](../../platform/README.md). The [local review record](OPEN_SOURCE_REVIEW.md#2026-11-30-local-source-review)
+identifies the tested application revision and separates its results from earlier
+published history. Use the [original ferry demo](../../platform/examples/ferry/README.md)
+to reproduce gameplay and private save behavior on an empty installation.
+
+NES cheat controls, preset data and translations now load when the running
+cartridge exposes that capability. The measured production workspace script
+fell from 68.55 to 34.45 kB before compression. The browser requested the cheat
+script once for NES and never for the DOS ferry. Build changes may alter these
+sizes. Keep both language packs with the controls so changing the interface
+language preserves the active rule.
 
 ## Library and site appearance
 
