@@ -24,9 +24,9 @@ remain for compatibility research; their presence is not redistribution clearanc
 
 ## Source repository versus assembled runtime
 
-The Git repository contains original application code, original fixture generators,
+The Git repository contains application source, original fixture generators,
 dependency locks and download/build instructions. Downloaded dependencies, emulator
-archives, WASM, ROMs, BIOS, saves, reverse-engineering output and generated assets
+archives, WASM, ROMs, BIOS, saves, reverse-engineering output and generated builds
 are excluded. GitHub's source archive must contain only reviewed tracked content.
 
 This independent source-only publication does not include the combined emulator
@@ -88,7 +88,14 @@ data or code; a local file's availability is not permission to publish it.
 Short character, item and location labels identify records in the supported game
 and legacy UI. They are compatibility identifiers, not original game content that
 the project claims to own. AGPL does not grant rights to third-party names,
-trademarks, dialogue, artwork or game assets. No dialogue, artwork or audio is shipped.
+trademarks, dialogue, artwork or game assets.
+
+[Rebito Ferry](../../platform/examples/ferry) supplies its own DOS commands,
+text and ASCII river scene under the project license. The library's default
+cover drawings and the illustrated site header are also project artwork.
+These sources can be used to demonstrate gameplay and saves with fictional
+accounts. The source package excludes commercial game scenes, publisher covers
+and game audio.
 
 Operators are responsible for the rights to their uploaded games, BIOS and system
 images, including access they grant to other users. Do not infer redistribution
