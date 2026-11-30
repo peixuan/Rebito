@@ -7,7 +7,7 @@ Network/API failures leave the running release unchanged.
 
 `check_release.py` admits only protected `main`, with successful GitHub Actions
 application checks for Node 24/26, repository policy, secret scan, container and
-both CodeQL analyses. It checks the exact revision and rechecks the branch after
+CodeQL analyses for Actions, JavaScript/TypeScript and Python. The host rechecks main after
 reading results. Missing, pending, failed or incomplete evidence denies admission.
 Changing required job names requires an explicit update to this admission policy.
 

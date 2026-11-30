@@ -7,7 +7,7 @@ import urllib.request
 
 CHECKS = frozenset({
     "application (24)", "application (26)", "commit-policy", "secrets",
-    "container", "Analyze (actions)", "Analyze (javascript-typescript)",
+    "container", "Analyze (actions)", "Analyze (javascript-typescript)", "Analyze (python)",
 })
 GITHUB_ACTIONS_APP = 15368
 

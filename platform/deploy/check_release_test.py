@@ -55,6 +55,13 @@ class ReleaseAdmissionTests(unittest.TestCase):
         response["total_count"] -= 1
         self.assertFalse(checks_passed(SHA, response))
 
+    def test_python_analysis_is_required_before_deploying_the_host_tools(self):
+        response = checks()
+        response["check_runs"] = [run for run in response["check_runs"]
+                                  if run["name"] != "Analyze (python)"]
+        response["total_count"] = len(response["check_runs"])
+        self.assertFalse(checks_passed(SHA, response))
+
     def test_a_newer_rerun_invalidates_previous_success(self):
         response = checks()
         rerun = copy.deepcopy(response["check_runs"][0])
