@@ -2,14 +2,17 @@ import { once } from "node:events";
 import { createServer as createHttpServer } from "node:http";
 import { createServer } from "vite";
 import { expect, it } from "vitest";
-import config from "../vite.config.ts";
+import viteConfig from "../vite.config.ts";
 
-it("isolates the development page and forwards the generated notice file to the API", async () => {
+const config = viteConfig({ command: "serve", mode: "development" });
+
+it("isolates the development page and forwards runtime and license requests to the server", async () => {
   const backend = createHttpServer((request, response) => {
-    response.writeHead(request.url === "/THIRD_PARTY_NOTICES.txt" ? 200 : 404, {
+    const isNotice = request.url === "/THIRD_PARTY_NOTICES.txt";
+    response.writeHead(isNotice ? 200 : 401, {
       "content-type": "text/plain",
     });
-    response.end("Generated licenses from the application");
+    response.end(isNotice ? "Generated licenses from the application" : "Sign in to play");
   });
   backend.listen(0, "127.0.0.1");
   await once(backend, "listening");
@@ -24,6 +27,7 @@ it("isolates the development page and forwards the generated notice file to the 
     );
     vite = await createServer({
       configFile: false,
+      publicDir: config.publicDir,
       logLevel: "silent",
       optimizeDeps: { noDiscovery: true, include: [] },
       server: { ...config.server, port: 0, proxy, hmr: false, watch: null },
@@ -33,7 +37,14 @@ it("isolates the development page and forwards the generated notice file to the 
     const page = await fetch(url);
     expect(page.headers.get("cross-origin-opener-policy")).toBe("same-origin");
     expect(page.headers.get("cross-origin-embedder-policy")).toBe("require-corp");
+    expect(page.ok).toBe(true);
     await page.text();
+    expect(config.publicDir).toBe(false);
+    for (const path of ["/runtime.html", "/runtimes/jsdos-8.5.3/emulators/wdosbox.wasm"]) {
+      const denied = await fetch(`${url}${path}`);
+      expect(denied.status).toBe(401);
+      expect(await denied.text()).toBe("Sign in to play");
+    }
     const notices = await fetch(`${url}/THIRD_PARTY_NOTICES.txt`);
     expect(notices.headers.get("content-type")).toContain("text/plain");
     expect(await notices.text()).toBe("Generated licenses from the application");

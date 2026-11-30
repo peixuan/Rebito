@@ -65,10 +65,10 @@ const audioTarget =
 assert.ok(audioSource.includes(audioTarget));
 assert.ok(readFileSync(`${audioRoot}/emulators/emulators.js`, "utf8").includes(audioTarget));
 const { createApp } = await import("./dist/server/app.js");
-const { registerWeb } = await import("./dist/server/web.js");
+const { registerPublicWeb } = await import("./dist/server/web.js");
 const app = createApp({ write() {} });
 try {
-  registerWeb(app, `${process.cwd()}/dist/client`);
+  registerPublicWeb(app, `${process.cwd()}/dist/client`);
   const address = await app.listen({ host: "127.0.0.1", port: 0 });
   for (const component of materials.components) {
     for (const material of component.materials) {

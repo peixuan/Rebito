@@ -4,7 +4,6 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { loadConfig } from "../../src/server/config.ts";
 import { createPlatform } from "../../src/server/platform.ts";
-import { registerWeb } from "../../src/server/web.ts";
 import { testDatabase } from "../database.ts";
 import { seedEditor } from "../editors/library-fixture.ts";
 import { seedConsoles } from "../library/console-fixture.ts";
@@ -32,8 +31,8 @@ const app = await createPlatform(
     adminUserIds,
   },
   fixture.database,
+  resolve("dist/client"),
 );
-registerWeb(app, resolve("dist/client"));
 const sessions: Record<string, unknown> = {};
 for (const [index, name] of [
   "dos",

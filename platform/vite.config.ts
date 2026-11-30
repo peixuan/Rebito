@@ -6,7 +6,7 @@ import { defineConfig } from "vite";
 import { browserNotices } from "./scripts/browser-notices.ts";
 import { runtimeIdentities } from "./scripts/runtime-identities.ts";
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [
     vue(),
     VueI18nPlugin({
@@ -17,7 +17,7 @@ export default defineConfig({
     }),
     browserNotices(),
   ],
-  publicDir: ".runtime-cache/public",
+  publicDir: command === "build" ? ".runtime-cache/public" : false,
   define: {
     __RUNTIME_FINGERPRINTS__: JSON.stringify(
       runtimeIdentities(JSON.parse(readFileSync("runtime-lock.json", "utf8"))),
@@ -30,13 +30,18 @@ export default defineConfig({
   },
   server: {
     host: "127.0.0.1",
+    fs: { allow: ["client", "src", "node_modules", "index.html"] },
     headers: {
       "Cross-Origin-Opener-Policy": "same-origin",
       "Cross-Origin-Embedder-Policy": "require-corp",
     },
     proxy: {
       "/api": "http://127.0.0.1:3000",
+      "/runtime.html": "http://127.0.0.1:3000",
+      "/runtimes/": "http://127.0.0.1:3000",
+      "/assets/": "http://127.0.0.1:3000",
       "/THIRD_PARTY_NOTICES.txt": "http://127.0.0.1:3000",
+      "/BROWSER_DEPENDENCIES.json": "http://127.0.0.1:3000",
     },
   },
-});
+}));

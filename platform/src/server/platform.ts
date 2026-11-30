@@ -32,14 +32,16 @@ import { RevisionRepository } from "../storage/revisions.ts";
 import { migrateStorage } from "../storage/schema.ts";
 import { createApp } from "./app.ts";
 import type { ServerConfig } from "./config.ts";
+import { registerWeb } from "./web.ts";
 
 /** Compose real services without opening a port; the caller owns the database pool. */
-export async function createPlatform(config: ServerConfig, database: Pool) {
+export async function createPlatform(config: ServerConfig, database: Pool, webRoot?: string) {
   const release = await storageLease(database, false);
   let activity: StorageActivity | undefined;
   try {
     activity = await StorageActivity.open(database);
-    const { app, history } = await createServices(config, database, activity);
+    const { app, history, auth } = await createServices(config, database, activity);
+    if (webRoot) registerWeb(app, webRoot, auth);
     app.addHook("onClose", async () => {
       await history.close();
       await activity?.close();
@@ -118,5 +120,5 @@ async function createServices(config: ServerConfig, database: Pool, activity: St
     // Queue only: awaiting maintenance here would retain this handler's reader lease.
     if (request.routeOptions.config.rotateHistory && reply.statusCode < 300) void history.request();
   });
-  return { app, history };
+  return { app, history, auth };
 }

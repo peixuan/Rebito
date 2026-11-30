@@ -5,7 +5,6 @@ import { join, resolve } from "node:path";
 import Provider from "oidc-provider";
 import { loadConfig } from "../../src/server/config.ts";
 import { createPlatform } from "../../src/server/platform.ts";
-import { registerWeb } from "../../src/server/web.ts";
 import { testDatabase } from "../database.ts";
 import { seedLibrary } from "../library/fixture.ts";
 
@@ -56,8 +55,8 @@ const app = await createPlatform(
     OIDC_CLIENT_SECRET: "test-provider-client-secret",
   }),
   fixture.database,
+  resolve("dist/client"),
 );
-registerWeb(app, resolve("dist/client"));
 app.addHook("onClose", async () => {
   await new Promise((resolve, reject) =>
     identityServer.close((error) => (error ? reject(error) : resolve())),

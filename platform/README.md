@@ -146,8 +146,8 @@ npm run dev
 
 In a second terminal in `platform/`, run `npm run dev:web` and open
 <http://127.0.0.1:5173>. Use that exact origin for sign-in and writes. The
-development server forwards the API and generated frontend notices to port 3000.
-Rebuild the notices after changing browser dependencies.
+development server forwards the API, built emulator frame, runtime files and
+frontend notices to port 3000. Rebuild after changing the frame or its dependencies.
 
 This setup enables registration on a local, disposable instance. For an
 administrator, set the [initial administrator variables](DEPLOYMENT.md#creating-accounts)

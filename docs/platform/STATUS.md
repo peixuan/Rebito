@@ -11,6 +11,9 @@ and manage delegated roles in **Game management → Accounts**. Access checks re
 current grants for each privileged request. The shared account limit also counts
 requests denied by role checks, before querying administrator grants. See
 [account administration](../../platform/API.md#account-administration).
+Players need a current session to download emulator files or open the runtime frame.
+The runtime inventory and license texts remain available before sign-in. See
+[deployment and licensing](../../platform/DEPLOYMENT.md#source-publication-and-public-hosting).
 The [Win9x evaluation](WIN9X.md) records a disk-sector restoration in a real
 browser worker and the requirements for a Windows guest.
 

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "vitest";
 import { createApp } from "../src/server/app.ts";
-import { registerWeb } from "../src/server/web.ts";
+import { registerPublicWeb } from "../src/server/web.ts";
 import { archiveSetDigest, installMaterials, validateMaterials } from "./runtime-materials.mjs";
 
 const bytes = Buffer.from("Original upstream license\r\n");
@@ -97,15 +97,24 @@ test("serves hidden-path materials as plain text without weakening dotfile prote
   await temporary(async (cache, output) => {
     const manifest = fixture();
     manifest.components[0].materials[0].path = ".github/workflows/build.yml";
-    await installMaterials(manifest, lock, cache, output, async () => new Response(bytes));
+    await installMaterials(
+      manifest,
+      lock,
+      cache,
+      join(output, "runtimes/legal"),
+      async () => new Response(bytes),
+    );
     const app = createApp({ write() {} });
     try {
-      registerWeb(app, output);
-      const response = await app.inject(`/${hash}.txt`);
+      registerPublicWeb(app, output);
+      const response = await app.inject(`/runtimes/legal/${hash}.txt`);
       assert.equal(response.statusCode, 200);
       assert.match(response.headers["content-type"], /^text\/plain/);
       assert.deepEqual(response.rawPayload, bytes);
-      assert.equal((await app.inject("/.github/workflows/build.yml")).statusCode, 403);
+      assert.equal(
+        (await app.inject("/runtimes/legal/.github/workflows/build.yml")).statusCode,
+        403,
+      );
     } finally {
       await app.close();
     }

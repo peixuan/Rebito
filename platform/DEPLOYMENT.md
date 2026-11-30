@@ -22,10 +22,15 @@ Review the third-party terms before serving emulator assets to other users, even
 without fees: their browsers receive JavaScript/WASM copies. Noncommercial intent
 does not resolve incompatible licenses in a combined emulator build.
 
-Closing registration controls who can create accounts. The default web server
-serves the emulator files under `/runtimes/` to anonymous browsers. To limit a
-personal installation to an invited audience, restrict access at the network or
-reverse proxy as well. Access control alone does not grant redistribution rights.
+The server checks a player session before serving the emulator frame, loaders,
+workers and cores, including partial downloads. Keep registration closed for an
+invitation-only installation. Forward these requests to the application through
+your reverse proxy and honor its `Cache-Control: no-store` response. The sign-in
+page, project source link, runtime inventory and license notices remain public.
+
+Signing out prevents new runtime downloads. Previously delivered copies remain
+with their recipients. Sending a core to another player's browser still requires
+permission under its component licenses. See the [runtime license review](../docs/platform/LICENSING.md).
 
 Original project code uses [AGPL-3.0-or-later](../LICENSE). When operating a modified
 network version, prominently offer users its corresponding source, including the
