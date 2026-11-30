@@ -2,6 +2,16 @@
 
 Updated: 2026-11-30 (Asia/Shanghai).
 
+## Installation and accounts
+
+The [direct build](../../platform/README.md#build-and-run-without-docker) uses Node.js
+and a persistent PostgreSQL database. The [Compose build](../../platform/DEPLOYMENT.md#local-build)
+creates both services. After initial setup, administrators create players by email
+and manage delegated roles in **Game management → Accounts**. Access checks read
+current grants for each privileged request. See [account administration](../../platform/API.md#account-administration).
+The [Win9x evaluation](WIN9X.md) records a disk-sector restoration in a real
+browser worker and the requirements for a Windows guest.
+
 ## Reviewing the source
 
 Start with the [review guide](REVIEWING.md), the [player guide](../../platform/PLAYING.md)

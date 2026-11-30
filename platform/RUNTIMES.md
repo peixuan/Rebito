@@ -50,16 +50,10 @@ adapter and real WASM, measuring sample pacing, overflow and underruns at 44.1/4
 kHz output, and verifying explicit config overrides. It is not a subjective audio
 quality assessment or a guarantee for all games and browser/device combinations.
 
-DOSBox-X assets are intentionally retained for the planned Windows-game scope
-(decision: 2026-11-13). js-dos documents Windows 95/98/ME through its DOSBox-X
-backend; see [upstream support](https://js-dos.com/dosbox-x.html). This is a candidate
-for early Windows games, not a claim that arbitrary Win32/NT/XP games run here.
-The current adapter still selects ordinary DOSBox and does not expose Windows
-launching. Keep Windows OS images operator-supplied. A future adapter must verify
-boot/graphics/input and model immutable base disks plus private writable disk
-changes, with revision checks, quotas and recovery. Current native-file syncing
-cannot be assumed to capture writes inside a mounted disk image. Preserve runtime
-identities for existing DOS saves when introducing that separate capability.
+Windows 95/98/ME is a proposed platform. The current DOS adapter explicitly
+selects ordinary DOSBox and the upload form offers no Windows guest. The
+[Win9x evaluation](../docs/platform/WIN9X.md) records a real DOSBox-X disk test
+and the remaining integration requirements.
 
 Snes9x, Genesis Plus GX and PicoDrive have noncommercial restrictions; do not claim
 that every runtime permits commercial use. The project's original AGPL code does

@@ -40,7 +40,9 @@ save revisions and optional game-specific save editors.
   use, fall back to English, and remember manual language changes.
 
 Compatibility depends on the game release and emulator core. Windows games and
-durable offline saving remain outside the current release. The [player guide](platform/PLAYING.md)
+durable offline saving remain outside the current release. The [Windows 95/98/ME
+evaluation](docs/platform/WIN9X.md) explains the tested disk behavior and proposed scope.
+The [player guide](platform/PLAYING.md)
 covers controls, saving and recovery. See [verified scope](docs/platform/STATUS.md)
 for runtime evidence and known limits.
 
