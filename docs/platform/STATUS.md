@@ -10,6 +10,11 @@ identifies the tested application revision and separates its results from earlie
 published history. Use the [original ferry demo](../../platform/examples/ferry/README.md)
 to reproduce gameplay and private save behavior on an empty installation.
 
+The embedded DOS frontend uses focused canvas input and skips the browser's
+top-level keyboard lock. The ferry regression checks typing, restoring a save
+and uncaught browser errors across both launches. The runtime modification is
+documented in [the source inventory](RUNTIME_SOURCE_REVIEW.md#build-materials-and-nested-source).
+
 NES cheat controls, preset data and translations now load when the running
 cartridge exposes that capability. The measured production workspace script
 fell from 68.55 to 34.45 kB before compression. The browser requested the cheat

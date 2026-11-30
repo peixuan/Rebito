@@ -9,6 +9,8 @@ test("plays the documented ferry crossing and restores its landing in a new sess
   page,
 }, info) => {
   test.setTimeout(85_000);
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
   const archive = info.outputPath("ferry.zip");
   await mkdir(info.outputDir, { recursive: true });
   await promisify(execFile)(process.execPath, ["examples/ferry/build.mjs", archive]);
@@ -58,4 +60,5 @@ test("plays the documented ferry crossing and restores its landing in a new sess
   await expect
     .poll(() => readDosFile(page, "BANK.TXT"), { timeout: 30_000 })
     .toBe("East landing\r\n");
+  expect(pageErrors).toEqual([]);
 });

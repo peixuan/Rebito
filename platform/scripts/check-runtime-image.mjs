@@ -47,6 +47,14 @@ for (const name of ["@vue/runtime-core", "primevue", "vue-i18n", "fflate"]) {
 assert.ok(notices.includes("Permission is hereby granted"));
 const materials = JSON.parse(readFileSync("dist/client/runtimes/legal/inventory.json", "utf8"));
 const audioRoot = "dist/client/runtimes/jsdos-8.5.3";
+const keyboardNotice = readFileSync(`${audioRoot}/KEYBOARD-MODIFICATION.txt`, "utf8");
+assert.ok(keyboardNotice.includes("rebito-audio100-embedded-input-v2"));
+const keyboardMap = JSON.parse(readFileSync(`${audioRoot}/js-dos.js.map`, "utf8"));
+assert.ok(
+  keyboardMap.sourcesContent[keyboardMap.sources.indexOf("../src/main.tsx")].includes(
+    "Embedded player uses focused canvas input.",
+  ),
+);
 const audioNotice = readFileSync(`${audioRoot}/AUDIO-MODIFICATION.txt`, "utf8");
 assert.ok(audioNotice.includes("rebito-audio-buffer-100ms-v1"));
 const audioMap = JSON.parse(readFileSync(`${audioRoot}/emulators/emulators.js.map`, "utf8"));

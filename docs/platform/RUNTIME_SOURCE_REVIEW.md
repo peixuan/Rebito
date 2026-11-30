@@ -61,6 +61,12 @@ The raw archive review remains unchanged; the DOS runtime identity includes this
 local variant. Console identities and snapshot compatibility are unaffected.
 This source-level patch does not clear the broader redistribution blockers.
 
+The `rebito-audio100-embedded-input-v2` build also omits the OS keyboard-lock
+request in the embedded js-dos frontend. The installer updates the bundled
+script and its mapped `../src/main.tsx` source with the same column widths.
+The browser serves `KEYBOARD-MODIFICATION.txt` alongside the upstream notices.
+The DOS filesystem and native save formats do not depend on this UI change.
+
 The pinned js-dos workflow uses Node 22, Yarn, its lockfile, the emulators npm
 package and a Vite/Terser build. It also copies prebuilt File Explorer and
 WebRTC-NET assets from its `public` tree. The js-dos package declares GPL-2.0 but

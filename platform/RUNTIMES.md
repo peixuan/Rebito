@@ -124,9 +124,9 @@ page-navigation keys without blocking emulator input or page controls. Backgroun
 resume never moves focus. Failed stops retain keyboard handling until the runtime
 actually stops; successful cleanup restores the canvas tab index.
 
-Chrome can report a rejected `navigator.keyboard.lock()` request when js-dos
-8.5.3 starts inside the player iframe. The browser reserves this API for the
-active top-level page. Ordinary input still goes to the focused game canvas.
+The embedded js-dos build skips the upstream OS keyboard-lock request because
+the browser reserves this API for the top-level page. The focused game canvas
+receives keys through the original js-dos event handlers.
 To diagnose lost input, click the canvas and try a game command there. In the
 [ferry example](examples/ferry/README.md), `EAST` followed by Enter changes the
 landing and writes `BANK.TXT`. See the [Keyboard Lock specification](https://wicg.github.io/keyboard-lock/).
