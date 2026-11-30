@@ -36,6 +36,32 @@ afterEach(async () => {
   await rm(directory, { recursive: true, force: true });
 });
 
+it.each([
+  "[mixer]\nprebuffer=25\n[autoexec]\nmount c .\nc:\nPLAY.BAT",
+  "[autoexec]\nmount c .\nc:\nPLAY.BAT\n[autoexec]\nSECOND.BAT",
+  "[cpu]\ncycles=auto\ncycles=max\n[autoexec]\nmount c .\nc:\nPLAY.BAT",
+])("preserves a custom DOS configuration on a title-only edit: %s", async (configuration) => {
+  const file = join(directory, "custom.zip");
+  const bytes = zipSync({
+    "PLAY.BAT": Buffer.from("echo READY"),
+    ".jsdos/dosbox.conf": Buffer.from(configuration),
+  });
+  await writeFile(file, bytes);
+  const game = await importGame(directory, file, { title: "Custom", system: "dos" });
+  const detail = await describeConfiguration(directory, game);
+  expect(detail.settings).toBeNull();
+  expect(detail.configuration).toBe(configuration);
+  const renamed = await changeConfiguration(
+    directory,
+    game,
+    { title: "Renamed", token: detail.token },
+    1e9,
+    0,
+  );
+  expect(renamed).toBe(game);
+  expect((await describeConfiguration(directory, renamed)).configuration).toBe(configuration);
+});
+
 it("reuses disc tracks for a BIOS revision and rejects stale or wrong-region changes", async () => {
   const source = join(directory, "disc.zip");
   const prepared = join(directory, "prepared.zip");

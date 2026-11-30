@@ -96,8 +96,9 @@ Renaming or adding/removing an editor association preserves the release ID and u
 the existing asset without copying it. Removing an editor leaves all user saves intact.
 The association applies to existing profiles of that release after refresh.
 Changed DOS launch/sync rules create a new release
-and preserve old profiles. Complex legacy launch scripts are not guessed: leaving
-the launch program empty renames only; selecting one replaces the launch script.
+and preserve old profiles. The launch form recognizes a single startup sequence and optional
+CPU cycles. For archives with additional settings or commands, leave the program empty
+to preserve the original configuration. Selecting an executable explicitly replaces it.
 Console save locations are managed by the emulator adapter.
 The configuration API uses `editor: null` to remove an association. Omitting `editor`
 preserves the current association for a metadata-only update, but leaves a newly

@@ -6,13 +6,20 @@ export function parseDosLaunch(
   configuration: string,
   entry: Pick<LibraryEntry, "title" | "system" | "saveFiles">,
 ): GameUploadSettings | null {
-  const sections = configuration.split(/^\s*\[autoexec\]\s*$/im);
-  const commands = sections[1]
-    ?.split(/\r?\n/)
+  const lines = configuration
+    .split(/\r?\n/)
     .map((line) => line.trim())
     .filter((line) => line && !line.startsWith("#"));
+  const start = lines.findIndex((line) => line.toLowerCase() === "[autoexec]");
+  if (start < 0) return null;
+  // Only offer the form when it can represent every active directive.
+  const prefix = lines.slice(0, start);
+  if (prefix.length && prefix.shift()?.toLowerCase() !== "[cpu]") return null;
+  const cycles = prefix[0]?.match(/^cycles\s*=\s*(\S+)$/i)?.[1];
+  if (prefix.length && (prefix.length !== 1 || !cycles)) return null;
+  const commands = lines.slice(start + 1);
   if (
-    !commands ||
+    commands.length < 3 ||
     !/^mount c \.$/i.test(commands.shift() ?? "") ||
     !/^c:$/i.test(commands.shift() ?? "")
   )
@@ -28,7 +35,7 @@ export function parseDosLaunch(
     saveFiles: entry.saveFiles,
     executable: directory + executable,
     arguments: args.join(" "),
-    cycles: configuration.match(/^\s*cycles\s*=\s*(\S+)\s*$/im)?.[1] ?? "auto",
+    cycles: cycles?.toLowerCase() ?? "auto",
   });
   return parsed.success ? parsed.data : null;
 }
