@@ -105,7 +105,7 @@ export async function seedFirmware(directory: string, minimumFreeBytes: number) 
     if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
     throw error;
   }
-  return withCatalog(directory, async (catalog) => {
+  return withCatalog(directory, async (catalog, library) => {
     const current = await describeFirmware(directory);
     const missing = new Set(current.entries.filter((entry) => !entry.sha256).map((e) => e.region));
     for (const entry of catalog.games) {
@@ -115,5 +115,7 @@ export async function seedFirmware(directory: string, minimumFreeBytes: number) 
       const { region } = validateDiscBios(bytes);
       if (missing.delete(region)) await writeFirmware(directory, bytes, minimumFreeBytes);
     }
+    // The immutable asset checks performed under this lock also serve application startup.
+    return library;
   });
 }

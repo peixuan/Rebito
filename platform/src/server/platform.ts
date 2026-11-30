@@ -59,7 +59,8 @@ async function createServices(config: ServerConfig, database: Pool, activity: St
   await migrateStorage(database);
   const auth = createAuth(config, database);
   const app = createApp();
-  await activity.run(true, async () => {
+  const directory = join(config.dataDirectory, "library");
+  const verified = await activity.run(true, async () => {
     for (const job of await pendingDeletions(database)) {
       try {
         await reclaimDeletion(database, config.dataDirectory, job);
@@ -69,14 +70,14 @@ async function createServices(config: ServerConfig, database: Pool, activity: St
     }
     if (!(await pendingDeletions(database)).length) {
       try {
-        await seedFirmware(join(config.dataDirectory, "library"), config.minimumFreeBytes);
+        return await seedFirmware(directory, config.minimumFreeBytes);
       } catch (error) {
         if (!(error instanceof DiskSpaceError)) throw error;
         app.log.warn("BIOS adoption deferred until storage has sufficient free space");
       }
     }
   });
-  const library = await LocalLibrary.load(join(config.dataDirectory, "library"));
+  const library = verified ?? (await LocalLibrary.load(directory));
   const saves = new SaveService(
     new RevisionRepository(database, config.storageLimits, config.siteSaveLimits),
     new LocalBlobStore(join(config.dataDirectory, "blobs"), config.minimumFreeBytes),
