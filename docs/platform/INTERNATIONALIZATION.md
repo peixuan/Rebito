@@ -67,6 +67,9 @@ existing content security policy and Chromium sandbox.
 When adding a PrimeVue control, review its built-in accessible labels and update
 `client/primevue-locale.ts` and the widget catalogs. When adding an editor, keep its
 large vocabularies in the editor catalog group and use stable IDs throughout.
+NES cheat controls and preset names live in the separate `locales/<language>/nes/`
+group. They load in both languages when a running cartridge exposes its cheat
+controls. Switching languages preserves the selected rules.
 
 References: [Vue I18n composition API](https://vue-i18n.intlify.dev/guide/advanced/composition)
 and [build-time message optimization](https://vue-i18n.intlify.dev/guide/advanced/optimization).

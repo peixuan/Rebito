@@ -7,8 +7,8 @@ import { inGame, onTitle } from "../../src/editors/nes/catalog-data.ts";
 it("has translated labels for every setting and named choice", () => {
   for (const locale of ["en", "zh-CN"]) {
     const labels: Record<string, string> = {};
-    for (const name of ["nes-cheats", "nes-presets"]) {
-      const url = new URL(`../../client/locales/${locale}/${name}.json`, import.meta.url);
+    for (const name of ["controls", "presets"]) {
+      const url = new URL(`../../client/locales/${locale}/nes/${name}.json`, import.meta.url);
       Object.assign(labels, JSON.parse(readFileSync(url, "utf8")));
     }
     for (const digest of new Set([...Object.keys(inGame), ...Object.keys(onTitle)])) {

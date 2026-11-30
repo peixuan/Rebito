@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
 import type { RuntimeHost } from "../../client/runtime/types.ts";
+import { chinese } from "./locales.ts";
 import { useSession } from "./session.ts";
 
 async function openTrainer(page: Page) {
@@ -56,6 +57,11 @@ test("switches built-in choices and recognizes the same code entered manually", 
   await cheats.getByRole("button", { name: "Apply code", exact: true }).click();
   await expect(choice).toHaveValue("007A:06");
   await expect(cheats.getByRole("checkbox")).toHaveCount(1);
+  await page.getByRole("combobox", { name: "Language" }).selectOption("zh-CN");
+  const translated = page.getByRole("combobox", { name: chinese("nesCheats.sharakuHealth") });
+  await expect(translated).toHaveValue("007A:06");
+  await expect(translated.locator("option:checked")).toHaveText(chinese("nesChoice.bars6"));
+  await page.getByRole("combobox", { name: chinese("app.language") }).selectOption("en");
   await choice.selectOption({ label: "Off" });
   await expect(cheats.getByRole("checkbox")).toHaveCount(0);
 });

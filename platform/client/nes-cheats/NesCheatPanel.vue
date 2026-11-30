@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import "./messages.ts";
 import Button from "primevue/button";
 import InputText from "primevue/inputtext";
 import Message from "primevue/message";

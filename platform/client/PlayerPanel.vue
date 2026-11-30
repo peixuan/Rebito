@@ -1,13 +1,21 @@
 <script setup lang="ts">
 import Button from "primevue/button";
 import Message from "primevue/message";
-import { computed, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from "vue";
+import {
+  computed,
+  defineAsyncComponent,
+  onBeforeUnmount,
+  onMounted,
+  reactive,
+  ref,
+  shallowRef,
+  watch,
+} from "vue";
 import type { Game } from "../src/library/catalog.ts";
 import { type DisplayText, displayMessage, MessageError, message } from "../src/shared/messages.ts";
 import type { Profile, Revision } from "../src/storage/revisions.ts";
 import { ApiError, errorText } from "./api.ts";
 import { formatDate, i18n, t, translate } from "./i18n.ts";
-import NesCheatPanel from "./nes-cheats/NesCheatPanel.vue";
 import type { NesCheats } from "./nes-cheats/runtime.ts";
 import PlayerControls from "./PlayerControls.vue";
 import { runtimeIdentity } from "./runtime/identity.ts";
@@ -20,6 +28,8 @@ import { SnapshotEditSession } from "./runtime/snapshot-edit-session.ts";
 import type { TouchInput } from "./runtime/touch-input.ts";
 import type { RuntimeControls, RuntimeHandle, RuntimeWindow } from "./runtime/types.ts";
 import TouchDeck from "./TouchDeck.vue";
+
+const NesCheatPanel = defineAsyncComponent(() => import("./nes-cheats/NesCheatPanel.vue"));
 
 const props = defineProps<{
   game: Game;
