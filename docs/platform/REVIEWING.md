@@ -70,6 +70,8 @@ Use original fixtures for examples and failure reports. Include the OS, browser,
 runtime version, steps, expected result and observed result. Redact session
 cookies, account data and private paths. Report security issues through
 [the private security process](../../SECURITY.md).
+The [screenshot guide](../screenshots/README.md) identifies each original asset
+and explains how to recreate the library, player and phone views with fictional data.
 
 The [public history review](OPEN_SOURCE_REVIEW.md) records earlier publication
 checks at the revisions named there. Evaluate a new branch against its actual
