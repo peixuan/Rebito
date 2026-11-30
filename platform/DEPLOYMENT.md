@@ -19,6 +19,11 @@ Review the third-party terms before serving emulator assets to other users, even
 without fees: their browsers receive JavaScript/WASM copies. Noncommercial intent
 does not resolve incompatible licenses in a combined emulator build.
 
+Closing registration controls who can create accounts. The default web server
+serves the emulator files under `/runtimes/` to anonymous browsers. To limit a
+personal installation to an invited audience, restrict access at the network or
+reverse proxy as well. Access control alone does not grant redistribution rights.
+
 Original project code uses [AGPL-3.0-or-later](../LICENSE). When operating a modified
 network version, prominently offer users its corresponding source, including the
 covered changes and required build/install material. Publish the exact deployed
