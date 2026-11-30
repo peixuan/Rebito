@@ -1,0 +1,17 @@
+{
+  "accounts.title": "Accounts",
+  "accounts.create": "Create player",
+  "accounts.find": "Find account",
+  "accounts.role": "Account role",
+  "accounts.administrator": "Administrator",
+  "accounts.player": "Player",
+  "accounts.fixed": "This role is protected.",
+  "accounts.grant": "Grant administrator access",
+  "accounts.revoke": "Remove administrator access",
+  "accounts.confirmGrant": "Grant administrator access to {email}? This includes managing accounts, games and storage.",
+  "accounts.confirmRevoke": "Remove administrator access from {email}? The account can still play and use its private saves.",
+  "accounts.updated": "Role updated.",
+  "accounts.created": "Player account created.",
+  "accounts.exists": "This email already has an account.",
+  "accounts.missing": "No account uses this email."
+}

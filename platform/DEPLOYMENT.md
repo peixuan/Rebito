@@ -85,7 +85,20 @@ from the deployment environment; the account and its authority persist in the
 database. Reintroducing or changing these settings does not reset credentials or
 create another administrator. Registration remains closed unless enabled separately.
 
-Public registration is off by default. Supply a JSON object containing `email`,
+Sign in and open **Game management → Accounts → Create player**. Enter the
+player's name, email and password. They can sign in immediately, including when
+public registration is closed. To change permissions, use **Find account** with
+the exact email, review the identity, then choose **Grant administrator access**
+or **Remove administrator access**. The player can refresh the page to update
+the navigation. The server applies the change to existing sessions immediately.
+
+An administrator cannot change their own role or the role of the initial or
+operator-listed administrators. The administrator role includes managing other
+accounts, games, storage and confirmed deletions. Each player's saves stay private.
+To allow self-service sign-up, set `ALLOW_REGISTRATION=true` when deploying.
+New registrations start as players. No database access is needed for any of these tasks.
+
+For unattended provisioning, supply a JSON object containing `email`,
 `name` and `password` through stdin to the operator-only command:
 
 ```sh
@@ -97,13 +110,8 @@ and remove it after use. The command prints an account ID, never the password or
 session. It does not enable the public signup endpoint. PowerShell users can pipe
 `Get-Content -Raw` from a private file into the same compose command.
 
-To grant game-library administration, put that account ID in `.env` as
-`ADMIN_USER_IDS=<account-id>` (comma-separated for multiple administrators), then run
-`docker compose up -d --wait app`. Existing accounts can read their own ID from the
-authenticated `/api/session` response. Refresh the page to show **Game management**.
-This is a one-time role setup; later game uploads require no container commands.
-Administration grants shared-library management and confirmed deletion of all users'
-progress for a selected release. It does not grant reading other users' save contents.
+Existing deployments can retain fixed `ADMIN_USER_IDS` entries. See
+[configuration](CONFIGURATION.md) for their precedence.
 
 ## Persistence and operations
 

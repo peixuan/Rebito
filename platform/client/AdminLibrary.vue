@@ -14,6 +14,7 @@ import type { Game } from "../src/library/catalog.ts";
 import type { describeConfiguration } from "../src/library/configuration.ts";
 import type { DeletionPreview } from "../src/library/deletion-records.ts";
 import { type DisplayText, message } from "../src/shared/messages.ts";
+import AdminAccounts from "./AdminAccounts.vue";
 import AdminFirmware from "./AdminFirmware.vue";
 import AdminSaveQuotas from "./AdminSaveQuotas.vue";
 import { api, errorText } from "./api.ts";
@@ -285,6 +286,7 @@ onBeforeUnmount(() => window.removeEventListener("beforeunload", beforeUnload));
     <div class="toolbar page-tools">
       <Button :label="t('library.back')" variant="text" @click="emit('back')" />
       <h1>{{ t("admin.title") }}</h1>
+      <AdminAccounts :disabled="busy" />
       <AdminSaveQuotas :disabled="busy" />
       <Button :label="t('admin.refresh')" variant="text" :disabled="busy" @click="refresh" />
     </div>

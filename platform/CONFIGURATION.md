@@ -63,12 +63,12 @@ Their later values do not rename the account or reset its password. If creation
 was interrupted, retain the original email and credentials until a retry succeeds.
 
 `ADMIN_USER_IDS` is an optional comma-separated list of authenticated account IDs
-allowed to manage the shared game library. It is empty by default. Use stable IDs
-from `/api/session`, not email addresses, display names or provider group names.
-An operator sets this once in deployment configuration; normal signups and OIDC
-logins never grant administrator privileges. Restart the app after changing it.
-Every management request checks the configured IDs plus the persisted initial
-administrator ID server-side, before reading uploads.
+given a fixed administrator role at deployment. It is empty by default. The initial
+administrator also has a fixed role. Use **Game management → Accounts** to create
+players or manage other administrators by email. Browser-managed grants persist
+across restarts and apply to existing sessions on their next management request.
+Public registration and OIDC sign-in create ordinary players. The server checks
+authority before accepting an upload.
 This role can permanently delete a game and all associated users' progress after
 an impact preview and explicit confirmation. It cannot read private save contents.
 

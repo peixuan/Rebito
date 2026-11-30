@@ -1,0 +1,17 @@
+{
+  "accounts.title": "用户管理",
+  "accounts.create": "创建玩家",
+  "accounts.find": "查找账号",
+  "accounts.role": "账号角色",
+  "accounts.administrator": "管理员",
+  "accounts.player": "玩家",
+  "accounts.fixed": "此角色受保护。",
+  "accounts.grant": "授予管理员权限",
+  "accounts.revoke": "撤销管理员权限",
+  "accounts.confirmGrant": "确定授予 {email} 管理员权限吗？该账号将能管理用户、游戏和存储。",
+  "accounts.confirmRevoke": "确定撤销 {email} 的管理员权限吗？该账号仍可以游玩并访问自己的存档。",
+  "accounts.updated": "角色已更新。",
+  "accounts.created": "玩家账号已创建。",
+  "accounts.exists": "此邮箱已有账号。",
+  "accounts.missing": "没有找到使用此邮箱的账号。"
+}
