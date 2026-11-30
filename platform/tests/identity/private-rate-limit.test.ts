@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { loadConfig } from "../../src/server/config.ts";
 import { createPlatform } from "../../src/server/platform.ts";
 import { testDatabase } from "../database.ts";
@@ -31,16 +31,17 @@ beforeAll(async () => {
     fixture.database,
   );
   app.log.level = "silent";
-  for (const name of ["admin", "other", "player"]) {
+  for (const [index, name] of ["admin", "other", "player", "denied"].entries()) {
     const response = await app.inject({
       method: "POST",
       url: "/api/auth/sign-up/email",
+      remoteAddress: `192.0.2.${index + 1}`,
       headers: { origin },
       payload: { email: `${name}@example.test`, name, password: "rate-limit-test-password" },
     });
     expect(response.statusCode).toBe(200);
     cookies[name] = response.cookies.map(({ name, value }) => `${name}=${value}`).join("; ");
-    if (name !== "player") adminUserIds.push(response.json().user.id);
+    if (name === "admin" || name === "other") adminUserIds.push(response.json().user.id);
   }
 }, 30_000);
 
@@ -103,4 +104,28 @@ it("shares the account limit across private routes without blocking other users"
   expect(other.statusCode).toBe(200);
   expect(other.json().administrator).toBe(false);
   expect(Number(other.headers["x-ratelimit-remaining"])).toBe(239);
+}, 30_000);
+
+it("charges denied administration requests before looking up privileges", async () => {
+  const request = {
+    method: "GET",
+    url: "/api/admin/deletions",
+    headers: { cookie: cookies.denied },
+  } as const;
+  for (let index = 0; index < 239; index++) {
+    const denied = await app.inject(request);
+    expect(denied.statusCode).toBe(403);
+  }
+  const lookup = vi.spyOn(app, "isAdministrator");
+  try {
+    expect((await app.inject(request)).statusCode).toBe(403);
+    expect(lookup).toHaveBeenCalledOnce();
+    lookup.mockClear();
+    const limited = await app.inject(request);
+    expect(limited.statusCode).toBe(429);
+    expect(Number(limited.headers["retry-after"])).toBeGreaterThan(0);
+    expect(lookup).not.toHaveBeenCalled();
+  } finally {
+    lookup.mockRestore();
+  }
 }, 30_000);

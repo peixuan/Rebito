@@ -28,10 +28,13 @@ export function privateApi(
       }
     });
     await scope.register(rateLimit, {
+      global: false,
       max: 240,
       timeWindow: "1 minute",
       keyGenerator: (request) => request.ownerId,
     });
-    await routes(scope);
+    // Count every authenticated request before route-specific checks can return a denial.
+    scope.addHook("onRequest", scope.rateLimit());
+    await scope.register(routes);
   });
 }
