@@ -6,6 +6,16 @@ import { catalogSchema, LocalLibrary } from "./catalog.ts";
 
 export type Catalog = ReturnType<typeof catalogSchema.parse>;
 
+/** The caller holds a catalog lock or the exclusive offline storage lease. */
+export async function readCatalog(directory: string): Promise<Catalog> {
+  try {
+    return catalogSchema.parse(JSON.parse(await readFile(join(directory, "catalog.json"), "utf8")));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return { version: 1, games: [] };
+  }
+}
+
 /** Share one publication lock between imports, configuration and reclamation. */
 export async function withCatalog<T>(
   directory: string,
@@ -13,16 +23,7 @@ export async function withCatalog<T>(
 ): Promise<T> {
   return withLibraryLock(directory, async () => {
     const library = await LocalLibrary.load(directory);
-    let catalog: Catalog;
-    try {
-      catalog = catalogSchema.parse(
-        JSON.parse(await readFile(join(directory, "catalog.json"), "utf8")),
-      );
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-      catalog = { version: 1, games: [] };
-    }
-    return action(catalog, library);
+    return action(await readCatalog(directory), library);
   });
 }
 

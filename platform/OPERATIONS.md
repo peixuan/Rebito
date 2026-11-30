@@ -108,11 +108,13 @@ those abandoned files. It never deletes a revision or changes a profile head.
 Corrupt/missing referenced data aborts collection; recover from a known good backup.
 Unknown filenames are left alone. Stop all app replicas before either operation.
 
-Game-management uploads use `library/.uploads/<uuid>.tmp` under the same application
-storage lease. Completed and rejected requests remove their staging files; an
-interrupted process can leave them behind. Offline `verify` reports these files
-and `collect` removes them under the exclusive lease. Published library assets and
-the catalog are never removed by this collector.
+Game uploads stage in `library/.uploads/<uuid>.tmp`. Publication can also leave
+`<uuid>.tmp` (the asset copy) or `<uuid>.json.tmp` (the new catalog) in the library
+root after an interruption. Offline `verify` reports these temporary files.
+Before `collect` removes any, it resolves the current catalog's asset paths and
+preserves every referenced file, including legacy entries that use a temporary-looking
+name. An unreadable catalog or unresolved asset stops cleanup when such files exist.
+Immutable `.asset` files and the catalog stay on disk.
 
 Mega CD preparation reserves up to the upload bound plus two expanded packages
 (just over 3 GiB), in addition to the configured free-space margin. This bounds

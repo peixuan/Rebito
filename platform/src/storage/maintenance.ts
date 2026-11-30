@@ -1,8 +1,9 @@
-import { lstat, readdir, rm } from "node:fs/promises";
+import { lstat, rm } from "node:fs/promises";
 import { join } from "node:path";
 import type { Pool } from "pg";
 import { assertProgressManifest } from "../domain/artifacts.ts";
 import { LocalBlobStore } from "./blobs.ts";
+import { abandonedFiles } from "./temporary-files.ts";
 
 /** A dedicated connection protects the entire app lifetime, including blob writes. */
 export async function storageLease(database: Pool, exclusive: boolean) {
@@ -45,26 +46,12 @@ export async function maintainStorage(database: Pool, directory: string, collect
     const root = join(directory, "blobs");
     const store = new LocalBlobStore(root);
     for (const [sha256, size] of references) await store.read({ sha256, size });
-    const candidates: string[] = [];
+    const candidates = await abandonedFiles(directory, references);
     let orphanBytes = 0;
-    for (const location of [root, join(directory, "library", ".uploads")]) {
-      let names: string[];
-      try {
-        names = await readdir(location);
-      } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-        names = [];
-      }
-      for (const name of names) {
-        const temporary = /^[a-f0-9-]{36}\.tmp$/.test(name);
-        const orphan = location === root && /^[a-f0-9]{64}$/.test(name) && !references.has(name);
-        if (!temporary && !orphan) continue;
-        const path = join(location, name);
-        const info = await lstat(path);
-        if (!info.isFile()) throw new Error("Unexpected non-file in storage cleanup");
-        candidates.push(path);
-        orphanBytes += info.size;
-      }
+    for (const path of candidates) {
+      const info = await lstat(path);
+      if (!info.isFile()) throw new Error("Unexpected non-file in storage cleanup");
+      orphanBytes += info.size;
     }
     if (collect) for (const path of candidates) await rm(path);
     return {

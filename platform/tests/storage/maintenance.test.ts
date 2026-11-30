@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { mkdir, mkdtemp, readFile, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -124,6 +124,38 @@ it("collects abandoned game staging only with the exclusive lease, preserving pu
   expect(await readFile(temporary, "utf8")).toBe("interrupted upload");
   expect((await maintainStorage(fixture.database, directory, true)).removed).toBe(1);
   expect(await readFile(asset, "utf8")).toBe("published asset");
+});
+
+it("reclaims interrupted catalog writes while protecting catalog-listed temporary names", async () => {
+  const library = join(directory, "library");
+  const staging = join(library, ".uploads");
+  await mkdir(staging, { recursive: true });
+  const stem = "00000000-0000-4000-8000-000000000002";
+  const file = `.uploads/${stem}.tmp`;
+  const game = Buffer.from("catalog-listed game");
+  await writeFile(join(library, file), game);
+  const entry = {
+    title: "Private cartridge",
+    system: "nes",
+    file,
+    size: game.length,
+    sha256: createHash("sha256").update(game).digest("hex"),
+  };
+  const catalog = join(library, "catalog.json");
+  const abandoned = [join(library, `${stem}.tmp`), join(library, `${stem}.json.tmp`)];
+  await Promise.all(abandoned.map((path) => writeFile(path, "partial")));
+  await writeFile(catalog, "{");
+  await expect(maintainStorage(fixture.database, directory, true)).rejects.toThrow();
+  for (const path of abandoned) expect(await readFile(path, "utf8")).toBe("partial");
+  await writeFile(catalog, JSON.stringify({ version: 1, games: [entry] }));
+  expect(await maintainStorage(fixture.database, directory)).toMatchObject({
+    orphanFiles: 2,
+    removed: 0,
+  });
+  expect(await maintainStorage(fixture.database, directory, true)).toMatchObject({ removed: 2 });
+  expect(await readFile(join(library, file))).toEqual(game);
+  for (const path of abandoned)
+    await expect(readFile(path)).rejects.toMatchObject({ code: "ENOENT" });
 });
 
 it("releases the app lease before the caller closes its database pool", async () => {
