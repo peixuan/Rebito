@@ -101,6 +101,9 @@ dependency audit. For a single suite, for example, run
 `npx vitest run tests/storage/revisions.test.ts`.
 
 Browser tests start the compiled application and a local test identity provider.
+For headless Linux, give Chromium a working audio output. A PulseAudio null sink
+works without speakers. A stalled Web Audio clock can freeze console emulation
+even while the surrounding page continues to animate.
 Install the full browser with `npx playwright install chromium`. The default
 Chromium channel supports the security test that reads the launch flags from
 `chrome://version`. To use an existing Google Chrome installation instead,

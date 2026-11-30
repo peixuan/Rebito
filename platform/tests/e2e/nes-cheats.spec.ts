@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
 import type { RuntimeHost } from "../../client/runtime/types.ts";
+import { centerPixel } from "./console-pixel.ts";
 import { chinese } from "./locales.ts";
 import { useSession } from "./session.ts";
 
@@ -68,6 +69,9 @@ test("switches built-in choices and recognizes the same code entered manually", 
 
 test("manages session-only cheats in the NES player", async ({ page }) => {
   const cheats = await openTrainer(page);
+  const canvas = page.frameLocator("iframe").locator("canvas");
+  await canvas.click();
+  await expect.poll(async () => (await centerPixel(canvas))[1]).toBeGreaterThan(150);
   await expect(
     cheats.getByText("This cartridge has no verified presets yet.", { exact: false }),
   ).toBeVisible({ timeout: 30000 });
@@ -75,7 +79,7 @@ test("manages session-only cheats in the NES player", async ({ page }) => {
   await cheats.getByText("Custom codes and tools", { exact: true }).click();
   const panel = page.getByRole("group", { name: "Cheat codes" });
   const input = panel.getByLabel("Code", { exact: true });
-  await input.fill("0000FE09");
+  await input.fill("0000FD09");
   await panel.getByLabel("Label (optional)").fill("My counter");
   await panel.getByRole("button", { name: "Apply code" }).click();
   const enabled = panel.getByRole("checkbox", { name: /My counter/ });
@@ -86,7 +90,7 @@ test("manages session-only cheats in the NES player", async ({ page }) => {
   await expect(enabled).toBeChecked();
   await enabled.uncheck();
   await expect(enabled).not.toBeChecked();
-  await panel.getByRole("button", { name: "Remove 00FE:09" }).click();
+  await panel.getByRole("button", { name: "Remove 00FD:09" }).click();
   await expect(enabled).toHaveCount(0);
 
   const files = page.getByRole("group", { name: "Cheat files" });
@@ -107,6 +111,7 @@ test("manages session-only cheats in the NES player", async ({ page }) => {
   expect((await download).suggestedFilename()).toMatch(/^nes-[a-f0-9]{12}\.cht$/);
 
   const search = page.getByRole("group", { name: "Find a value in RAM" });
+  // The game initializes this counter independently of any rule added or removed above.
   await search.getByLabel("Value in game").fill("9");
   await search.getByRole("button", { name: "Start search" }).click();
   const match = search.getByRole("button", { name: "00FE · 9", exact: true });
@@ -114,15 +119,13 @@ test("manages session-only cheats in the NES player", async ({ page }) => {
   await search.getByLabel("New value at 00FE").fill("42");
   await search.getByRole("button", { name: "Apply value" }).click();
   await expect(panel.getByRole("checkbox", { name: /00FE:2A/ })).toBeChecked();
+  await canvas.scrollIntoViewIfNeeded();
+  // The fixture turns blue only after its CPU observes the changed counter (or an A press).
+  await expect.poll(async () => (await centerPixel(canvas))[2]).toBeGreaterThan(150);
   await search.getByLabel("Value in game").fill("42");
-  await expect(async () => {
-    // Keep the original candidate set until the core's next frame has run.
-    await search.getByRole("button", { name: "New search", exact: true }).click();
-    await search.getByRole("button", { name: "Start search" }).click();
-    await expect(search.getByRole("button", { name: "00FE · 42", exact: true })).toBeVisible({
-      timeout: 500,
-    });
-  }).toPass({ timeout: 5000 });
+  await search.getByRole("button", { name: "New search", exact: true }).click();
+  await search.getByRole("button", { name: "Start search" }).click();
+  await expect(search.getByRole("button", { name: "00FE · 42", exact: true })).toBeVisible();
 
   await page.setViewportSize({ width: 320, height: 720 });
   const group = Array.from(

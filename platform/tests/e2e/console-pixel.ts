@@ -1,25 +1,26 @@
 import type { Locator } from "@playwright/test";
 
-/** Read the displayed center pixel from the running console fixture. */
-export function centerPixel(canvas: Locator) {
-  return canvas.evaluate(
-    (canvas: HTMLCanvasElement) =>
-      new Promise<number[]>((resolve) =>
-        requestAnimationFrame(() => {
-          const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
-          if (!gl) throw new Error("Missing console framebuffer");
-          const value = new Uint8Array(4);
-          gl.readPixels(
-            canvas.width / 2,
-            canvas.height / 2,
-            1,
-            1,
-            gl.RGBA,
-            gl.UNSIGNED_BYTE,
-            value,
-          );
-          resolve([...value]);
-        }),
-      ),
-  );
+/** Sample the displayed image. WebGL can clear its drawing buffer after compositing. */
+export async function centerPixel(canvas: Locator) {
+  const image = await canvas.screenshot();
+  return canvas.page().evaluate(async (bytes) => {
+    const bitmap = await createImageBitmap(
+      new Blob([new Uint8Array(bytes)], { type: "image/png" }),
+    );
+    const context = new OffscreenCanvas(1, 1).getContext("2d");
+    if (!context) throw new Error("Missing screenshot reader");
+    context.drawImage(
+      bitmap,
+      Math.floor(bitmap.width / 2),
+      Math.floor(bitmap.height / 2),
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+    );
+    bitmap.close();
+    return [...context.getImageData(0, 0, 1, 1).data];
+  }, Array.from(image));
 }

@@ -1,4 +1,4 @@
-/** Our own mapper-0 program: initialize SRAM[0], then display a green background. */
+/** Our mapper-0 program exposes a RAM counter, initializes SRAM and displays a green background. */
 export function nesFixture(): Uint8Array {
   const rom = new Uint8Array(16 + 16_384 + 8192);
   rom.set([0x4e, 0x45, 0x53, 0x1a, 1, 1, 2, 0, 1]); // iNES; battery-backed 8 KiB RAM.
@@ -27,6 +27,10 @@ export function nesFixture(): Uint8Array {
     0x8d,
     0x00,
     0x60, // Otherwise write $42 to battery RAM.
+    0xa9,
+    0x09,
+    0x85,
+    0xfe, // Set the searchable counter at $00FE to 9 once at boot.
     0x2c,
     0x02,
     0x20, // Reset the PPU address latch.
@@ -68,7 +72,13 @@ export function nesFixture(): Uint8Array {
     0x40,
     0x29,
     1,
-    0xf0, // Read A; BEQ poll until pressed.
+    0xd0,
+    0x06, // A pressed: skip the counter check and display blue.
+    0xa5,
+    0xfe,
+    0xc9,
+    0x2a,
+    0xd0, // Otherwise loop until the counter at $FE reaches 42.
   );
   program.push((poll - program.length - 1) & 255);
   program.push(
