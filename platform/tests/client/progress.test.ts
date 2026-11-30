@@ -50,6 +50,27 @@ it("verifies private downloads and preserves collection names", async () => {
   ).toHaveProperty("runtime", runtime);
 });
 
+it("cancels all files of a starting profile together", async () => {
+  const controller = new AbortController();
+  const requests = vi.fn(async (_url: string, options: RequestInit) => {
+    expect(options.signal).toBe(controller.signal);
+    return new Promise<Response>((_resolve, reject) => {
+      controller.signal.addEventListener("abort", () => reject(controller.signal.reason), {
+        once: true,
+      });
+    });
+  });
+  vi.stubGlobal("fetch", requests);
+  const files = [artifact, { ...artifact, name: "second.srm" }];
+  const result = downloadProgress(
+    { ...revision, manifest: { ...revision.manifest, artifacts: files } },
+    controller.signal,
+  );
+  expect(requests).toHaveBeenCalledTimes(2);
+  controller.abort();
+  await expect(result).rejects.toBe(controller.signal.reason);
+});
+
 it("rejects incorrect bytes, lengths and failed authorization", async () => {
   vi.stubGlobal(
     "fetch",

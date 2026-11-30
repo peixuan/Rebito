@@ -10,7 +10,8 @@ or start over. In-game save slots belong to the profile.
    narrow screen. Search by game title.
 2. Select the game, enter a profile name and choose **Create profile**.
    Select the profile's name to open it.
-3. Choose **Start game**. Once the picture appears, click or tap the display
+3. Choose **Start game**. During loading, **Stop game** cancels the download and lets you start again.
+   Once the picture appears, click or tap the display
    to give it keyboard focus. On a touch device, expand **DOS keyboard** to
    type commands or **Touch controller** for directional and action buttons.
 4. For consoles, **Keyboard and controller buttons** shows the actual mapping

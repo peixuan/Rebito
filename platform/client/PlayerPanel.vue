@@ -82,6 +82,7 @@ const captureRequired = computed(
       !snapshotSession.matches(props.baseRevision)),
 );
 let generation = 0;
+let launchRequest: AbortController | null = null;
 function runtimeErrorText(cause: unknown) {
   // Expected runtime errors cross frame boundaries as language-neutral descriptors.
   return cause instanceof ApiError
@@ -111,7 +112,11 @@ async function perform(action: () => Promise<void>) {
   }
 }
 async function boot() {
+  if (!active.value) return;
   const ticket = ++generation;
+  launchRequest?.abort();
+  const request = new AbortController();
+  launchRequest = request;
   const initialFocus = document.activeElement;
   snapshotSession.invalidate();
   busy.value = true;
@@ -124,8 +129,12 @@ async function boot() {
       throw new MessageError(message("player.refreshRequired"));
     if (props.revision)
       assertCompatible(props.game, props.revision, runtimeIdentity(props.game.system));
-    const gameBytes = await downloadVerified(`/api/games/${props.game.id}/asset`, props.game);
-    const progress = props.revision ? await downloadProgress(props.revision) : null;
+    const gameBytes = await downloadVerified(
+      `/api/games/${props.game.id}/asset`,
+      props.game,
+      request.signal,
+    );
+    const progress = props.revision ? await downloadProgress(props.revision, request.signal) : null;
     if (ticket !== generation) return;
     const host = frame.value?.contentWindow as RuntimeWindow | null;
     if (!host?.retroRuntime) throw new MessageError(message("player.notReady"));
@@ -163,11 +172,16 @@ async function boot() {
   } catch (cause) {
     if (ticket === generation) error.value = runtimeErrorText(cause);
   } finally {
-    if (ticket === generation) busy.value = false;
+    if (ticket === generation) {
+      launchRequest = null;
+      busy.value = false;
+    }
   }
 }
 async function stop() {
   generation++;
+  launchRequest?.abort();
+  launchRequest = null;
   snapshotSession.invalidate();
   const current = handle;
   handle = null;
@@ -246,7 +260,7 @@ async function save(mode: "manual" | "automatic" | "backup" = "manual", keepPaus
 }
 async function stopAndSave() {
   if (
-    busy.value ||
+    (busy.value && !launchRequest) ||
     stopping.value ||
     pendingSync.value ||
     conflict.value ||

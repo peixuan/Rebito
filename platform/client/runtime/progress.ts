@@ -9,8 +9,13 @@ import type { RuntimeProgress } from "./types.ts";
 export async function downloadVerified(
   path: string,
   expected: Pick<ArtifactRef, "size" | "sha256">,
+  signal?: AbortSignal,
 ) {
-  const response = await fetch(path, { credentials: "same-origin", cache: "no-store" });
+  const response = await fetch(path, {
+    credentials: "same-origin",
+    cache: "no-store",
+    ...(signal && { signal }),
+  });
   if (!response.ok) throw new ApiError("download_failed", response.status);
   const bytes = new Uint8Array(await response.arrayBuffer());
   await verifyBytes(bytes, expected);
@@ -43,13 +48,17 @@ export function assertCompatible(game: Game, revision: Revision, runtime: Runtim
   }
 }
 
-export async function downloadProgress(revision: Revision): Promise<RuntimeProgress> {
+export async function downloadProgress(
+  revision: Revision,
+  signal?: AbortSignal,
+): Promise<RuntimeProgress> {
   const files = await Promise.all(
     revision.manifest.artifacts.map(async (file) => ({
       name: file.name,
       bytes: await downloadVerified(
         `/api/revisions/${revision.id}/file?name=${encodeURIComponent(file.name)}`,
         file,
+        signal,
       ),
     })),
   );
