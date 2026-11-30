@@ -8,7 +8,7 @@ import { siteUsage } from "../storage/site-quota.ts";
 
 export function registerSaveQuotas(app: FastifyInstance, config: ServerConfig, database: Pool) {
   const url = "/api/admin/save-quotas";
-  const onRequest = requireAdministrator(config);
+  const onRequest = requireAdministrator;
   const readSettings = async () => ({
     settings: await quotaSettings(database, config.storageLimits, config.siteSaveLimits),
     used: await siteUsage(database),

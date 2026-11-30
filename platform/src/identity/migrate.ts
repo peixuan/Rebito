@@ -10,6 +10,9 @@ export async function migrateIdentity(config: ServerConfig, database: Pool): Pro
     await lock.query("SELECT pg_advisory_lock(740721, 1)");
     const migration = await getMigrations(identityOptions(config, database));
     await migration.runMigrations();
+    await lock.query(`CREATE TABLE IF NOT EXISTS administrator_grants (
+      user_id text PRIMARY KEY REFERENCES "user"(id) ON DELETE CASCADE
+    )`);
   } finally {
     try {
       await lock.query("SELECT pg_advisory_unlock(740721, 1)");

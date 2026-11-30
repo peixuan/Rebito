@@ -2,6 +2,8 @@ import { join } from "node:path";
 import type { Pool } from "pg";
 import { registerEditors } from "../editors/routes.ts";
 import { EditorService } from "../editors/service.ts";
+import { registerAccountManagement } from "../identity/account-routes.ts";
+import { registerAdministratorAccess } from "../identity/administrator.ts";
 import { createAuth } from "../identity/auth.ts";
 import { initializeAdministrator } from "../identity/bootstrap.ts";
 import { migrateIdentity } from "../identity/migrate.ts";
@@ -82,9 +84,11 @@ async function createServices(config: ServerConfig, database: Pool, activity: St
     new RevisionRepository(database, config.storageLimits, config.siteSaveLimits),
     new LocalBlobStore(join(config.dataDirectory, "blobs"), config.minimumFreeBytes),
   );
+  registerAdministratorAccess(app, config.adminUserIds, database);
   registerIdentity(app, auth, config);
   privateApi(app, auth, config.origin, async (scope) => {
     guardStorageRoutes(scope, activity);
+    registerAccountManagement(scope, config, database);
     registerLibrary(scope, library, database, join(config.dataDirectory, "library"));
     registerCovers(scope, config, library, database);
     registerSaveQuotas(scope, config, database);

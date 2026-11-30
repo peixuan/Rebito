@@ -25,6 +25,21 @@ limits, site usage and the host disk reserve. POST the complete `account`, `site
 and last observed `version` to the same path to update the limits. A stale
 version returns 409. Updates persist in PostgreSQL and apply across replicas.
 
+## Account administration
+
+All three endpoints require an administrator session and the site's exact origin.
+`POST /api/admin/accounts` accepts `email`, `name` and a 12–128 character
+`password`. It creates a player even when public registration is closed.
+It returns 201 with the new ID, or 409 for an existing address. It leaves the
+caller's session intact. `POST /api/admin/accounts/lookup` accepts an exact email
+address and returns the identity, current administrator flag and whether the role
+is fixed for this caller. An unknown address returns 404.
+
+`POST /api/admin/accounts/role` accepts the returned `id` and a boolean
+`administrator`. The change applies to subsequent requests from existing
+sessions. An administrator cannot change their own role or a role fixed by the
+operator. Delegated administrators have the same access to management tools.
+
 ## Saves
 
 | Method and path                        | Behavior                                        |

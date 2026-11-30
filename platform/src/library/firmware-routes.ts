@@ -14,7 +14,7 @@ export function registerFirmware(
   assertMutable: () => Promise<void>,
 ) {
   const directory = join(config.dataDirectory, "library");
-  const options = { onRequest: requireAdministrator(config), config: { exclusiveStorage: true } };
+  const options = { onRequest: requireAdministrator, config: { exclusiveStorage: true } };
   app.get("/api/admin/firmware", options, () =>
     withLibraryLock(directory, () => describeFirmware(directory)),
   );

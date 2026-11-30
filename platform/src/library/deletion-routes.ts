@@ -30,9 +30,9 @@ export function registerDeletions(
   library: LocalLibrary,
   database: Pool,
 ) {
-  const options = { onRequest: requireAdministrator(config), config: { exclusiveStorage: true } };
+  const options = { onRequest: requireAdministrator, config: { exclusiveStorage: true } };
   const directory = join(config.dataDirectory, "library");
-  app.get("/api/admin/deletions", { onRequest: requireAdministrator(config) }, async () =>
+  app.get("/api/admin/deletions", { onRequest: requireAdministrator }, async () =>
     (await pendingDeletions(database)).map(({ preview }) => preview),
   );
   app.get<{ Params: { id: string } }>("/api/admin/games/:id/deletion", options, async (request) => {

@@ -34,7 +34,7 @@ export function registerCovers(
   app.post<{ Params: { id: string } }>(
     "/api/admin/games/:id/cover",
     {
-      onRequest: requireAdministrator(config),
+      onRequest: requireAdministrator,
       config: { exclusiveStorage: true },
       bodyLimit: 360 * 1024,
     },

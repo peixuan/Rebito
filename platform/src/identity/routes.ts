@@ -39,7 +39,7 @@ export function registerIdentity(app: FastifyInstance, auth: Identity, config: S
         ? {
             id: session.user.id,
             name: session.user.name,
-            admin: config.adminUserIds.includes(session.user.id),
+            admin: await app.isAdministrator(session.user.id),
           }
         : null,
       allowRegistration: config.allowRegistration,

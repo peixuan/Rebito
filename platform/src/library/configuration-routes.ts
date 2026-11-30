@@ -11,7 +11,7 @@ export function registerConfiguration(
   library: LocalLibrary,
   assertMutable: () => Promise<void>,
 ) {
-  const options = { onRequest: requireAdministrator(config), config: { exclusiveStorage: true } };
+  const options = { onRequest: requireAdministrator, config: { exclusiveStorage: true } };
   const directory = join(config.dataDirectory, "library");
   app.get<{ Params: { id: string } }>("/api/admin/games/:id/configuration", options, (request) =>
     describeConfiguration(directory, request.params.id),

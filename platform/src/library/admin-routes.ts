@@ -46,12 +46,11 @@ export function registerGameAdministration(
   library: LocalLibrary,
   assertMutable: () => Promise<void>,
 ) {
-  const authorize = requireAdministrator(config);
   const directory = join(config.dataDirectory, "library");
   const staging = join(directory, ".uploads");
   const capacity = new DiskCapacity(config.minimumFreeBytes);
   let busy = false;
-  app.get("/api/admin/games", { onRequest: authorize }, async () => {
+  app.get("/api/admin/games", { onRequest: requireAdministrator }, async () => {
     await library.refresh();
     const games = library.list();
     return {
@@ -61,7 +60,7 @@ export function registerGameAdministration(
       maximumBytes: config.maximumLibraryBytes,
     };
   });
-  app.post("/api/admin/games", { onRequest: authorize }, async (request, reply) => {
+  app.post("/api/admin/games", { onRequest: requireAdministrator }, async (request, reply) => {
     await assertMutable();
     if (busy) return reply.code(503).header("retry-after", "1").send({ error: "upload_busy" });
     busy = true;

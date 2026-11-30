@@ -1,6 +1,9 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
-import { requireAdministrator } from "../../src/identity/administrator.ts";
+import {
+  registerAdministratorAccess,
+  requireAdministrator,
+} from "../../src/identity/administrator.ts";
 import { createAuth, identityOptions } from "../../src/identity/auth.ts";
 import { migrateIdentity } from "../../src/identity/migrate.ts";
 import { privateApi } from "../../src/identity/private-api.ts";
@@ -31,11 +34,12 @@ describe("real identity integration", () => {
     await migrateIdentity(config, fixture.database);
     await migrateIdentity(config, fixture.database);
     const auth = createAuth(config, fixture.database);
+    registerAdministratorAccess(app, config.adminUserIds, fixture.database);
     registerIdentity(app, auth, config);
     privateApi(app, auth, config.origin, async (scope) => {
       scope.get("/private", async (request) => ({ owner: request.ownerId }));
       scope.post("/private", async (request) => ({ owner: request.ownerId }));
-      scope.post("/admin", { onRequest: requireAdministrator(config) }, async () => ({ ok: true }));
+      scope.post("/admin", { onRequest: requireAdministrator }, async () => ({ ok: true }));
     });
   }, 30_000);
   afterAll(async () => {
