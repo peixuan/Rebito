@@ -329,6 +329,7 @@ async function loadSlot(slot: ConsoleSlot) {
       baseRevision: restart ? base : props.baseRevision,
       revisionId: slot.revisionId,
       slot: { number: slot.number, expectedToken: slot.token },
+      runtime: runtimeIdentity(props.game.system),
     });
     if (restart) await stop();
     base = revision.id;

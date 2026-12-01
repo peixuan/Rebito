@@ -12,6 +12,7 @@ import {
   type SlotPublication,
   type SlotTarget,
 } from "../domain/console-slots.ts";
+import { consoleSaveFiles } from "../shared/save-compatibility.ts";
 import { checkSlot, disposable, editCustomSlot, readSlots, writeSlot } from "./console-slots.ts";
 import { dosReleasePattern, retireRevision } from "./dos-retention.ts";
 import { type StorageLimits, storageLimitSchema, storageUsage } from "./limits.ts";
@@ -199,6 +200,13 @@ export class RevisionRepository {
     )
       throw new ProgressError("slot_changed");
     const previous = slot ? await checkSlot(database, profileId, slot) : undefined;
+    if (managed)
+      consoleSaveFiles(
+        manifest.kind,
+        manifest.artifacts,
+        profile.release_id.startsWith("segacd-"),
+        (file) => file.size,
+      );
     if (slot) {
       const creatingCustom = slot.number > numberedSlots && !previous;
       if (

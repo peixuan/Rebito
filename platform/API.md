@@ -88,6 +88,10 @@ POST to the slots endpoint with `{target, edit}` to manage a custom slot.
 (with an owned revision from that profile and a name in `revisionId` and `name`),
 `rename` (with `name`), or `delete`. A copy references the same immutable data.
 To load a slot, include its `slot` target in the regular restore request.
+The player also sends its `runtime` identity when restoring a slot or a history entry.
+An incompatible snapshot returns 422 before the resume point changes. Native saves
+do not require a matching emulator build. Console checkpoints require one nonempty
+native file or a snapshot with a state file. PicoDrive backup cards must be 72 KiB.
 Capture and restore check both the profile head and the slot token at publication.
 Occupied slots survive history rotation. Unreferenced slot-managed checkpoints
 become eligible for disk cleanup when superseded.

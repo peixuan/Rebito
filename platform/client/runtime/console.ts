@@ -1,5 +1,6 @@
 import { nesCheatRuntime } from "../../src/editors/nes/ram.ts";
 import { MessageError, message } from "../../src/shared/messages.ts";
+import { consoleSaveFiles } from "../../src/shared/save-compatibility.ts";
 import { createNesCheats } from "../nes-cheats/runtime.ts";
 import { loadScript, loadStyle } from "./assets.ts";
 import { type ConsoleControls, consoleControls } from "./console-controls.ts";
@@ -52,17 +53,9 @@ export async function startConsole(launch: RuntimeLaunch): Promise<RuntimeHandle
     return value;
   }
   const progress = launch.progress;
-  if (progress?.kind === "filesystem") throw new MessageError(message("runtime.consoleSaveType"));
-  const files = progress?.files ?? [];
-  const native =
-    progress?.kind === "game-save" ? files[0] : files.find((file) => file.name === "save.srm");
-  if (progress?.kind === "game-save" && files.length !== 1)
-    throw new MessageError(message("runtime.nativeSaveRequired"));
-  if (disc && native && native.bytes.length !== 73728)
-    throw new MessageError(message("runtime.megaCdSave"));
-  const state = files.find((file) => file.name === "__runtime/state.bin");
-  if (progress?.kind === "snapshot" && !state)
-    throw new MessageError(message("runtime.snapshotMissing"));
+  const { native, state } = progress
+    ? consoleSaveFiles(progress.kind, progress.files, disc, (file) => file.bytes.length)
+    : {};
   // Archives use their canonical CUE basename; each iframe owns an isolated MEMFS.
   const savePath = `/data/saves/${system.directory}/${system.saveName ?? launch.profileId}.srm`;
   const base = "/runtimes/emulatorjs-4.2.3/data/";

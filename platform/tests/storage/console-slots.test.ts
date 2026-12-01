@@ -109,6 +109,29 @@ it("reports a changed slot when the selected revision has already been reclaimed
   expect((await f.repository.list("alice"))[0]?.headId).toBe(latest.id);
 });
 
+it("keeps a playable resume point when an incompatible Mega CD card is imported", async () => {
+  const metadata = { releaseId: release.replace("nes-", "segacd-"), kind: "game-save" } as const;
+  const cd = await f.repository.create("alice", metadata.releaseId, "Disc");
+  const card = { name: "disc.srm", bytes: new Uint8Array(72 * 1024) };
+  const first = await f.service.publish("alice", cd.id, null, metadata, [card], "game", false, {});
+  const before = await f.repository.usage("alice");
+  await expect(
+    f.service.publish(
+      "alice",
+      cd.id,
+      first.id,
+      metadata,
+      [{ ...card, bytes: Uint8Array.of(1) }],
+      "import",
+      false,
+      {},
+    ),
+  ).rejects.toMatchObject({ displayMessage: { messageId: "runtime.megaCdSave" } });
+  expect(await f.repository.usage("alice")).toEqual(before);
+  expect((await f.repository.list("alice")).find((p) => p.id === cd.id)?.headId).toBe(first.id);
+  expect(await f.service.file("alice", first.id, card.name)).toEqual(Buffer.from(card.bytes));
+});
+
 it("credits a replacement at quota and rejects competing, stale or foreign writes", async () => {
   const first = await save(null, 1, { write: empty(1) });
   const slot = await at(1);

@@ -496,4 +496,40 @@ describe("authenticated save HTTP API", () => {
     expect(stale.statusCode).toBe(409);
     expect(stale.json()).toMatchObject({ error: "slot_changed" });
   });
+
+  it("rejects an incompatible snapshot before replacing the playable resume point", async () => {
+    const id = await profile();
+    const runtime = { adapter: "emulatorjs", core: "fceumm", version: "previous" };
+    const archived = await upload(
+      id,
+      { ...metadata, kind: "snapshot", runtime, slot: { number: 1, expectedToken: null } },
+      ["__runtime/state.bin"],
+    );
+    expect(archived.statusCode).toBe(201);
+    const saved = await upload(id, { ...metadata, baseRevision: archived.json().id, slot: null });
+    expect(saved.statusCode).toBe(201);
+    const headers = { cookie: alice, origin };
+    const [slot] = (await app.inject({ url: `/api/profiles/${id}/slots`, headers })).json();
+    const restore = (extra: object) =>
+      app.inject({
+        method: "POST",
+        url: `/api/profiles/${id}/restore`,
+        headers,
+        payload: {
+          revisionId: archived.json().id,
+          baseRevision: saved.json().id,
+          runtime: { ...runtime, version: "current" },
+          ...extra,
+        },
+      });
+    const target = { number: 1, expectedToken: slot.token };
+    for (const selection of [{ slot: target }, {}]) {
+      const rejected = await restore(selection);
+      expect(rejected.statusCode).toBe(422);
+      expect(rejected.json().displayMessage.messageId).toBe("runtime.snapshotMismatch");
+    }
+    const history = (await app.inject({ url: `/api/profiles/${id}/revisions`, headers })).json();
+    expect(history.map((r: { id: string }) => r.id)).toEqual([saved.json().id, archived.json().id]);
+    expect((await restore({ slot: target, runtime })).statusCode).toBe(201);
+  });
 });

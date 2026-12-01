@@ -11,6 +11,7 @@ import { api, errorText } from "./api.ts";
 import HistoryPanel from "./HistoryPanel.vue";
 import { t, translate } from "./i18n.ts";
 import PlayerPanel from "./PlayerPanel.vue";
+import { runtimeIdentity } from "./runtime/identity.ts";
 import { uploadProgress } from "./runtime/progress-sync.ts";
 
 const EditorPanel = defineAsyncComponent(() => import("./EditorPanel.vue"));
@@ -113,6 +114,7 @@ async function restore(revision: Revision) {
     await api(`profiles/${props.profile.id}/restore`, {
       baseRevision: head.value,
       revisionId: revision.id,
+      runtime: runtimeIdentity(props.game.system),
     });
     await refresh();
     notice.value = message("saves.restored");

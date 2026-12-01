@@ -3,8 +3,14 @@ import {
   type ArtifactRef,
   assertProgressManifest,
   type ProgressManifest,
+  type RuntimeIdentity,
 } from "../domain/artifacts.ts";
-import type { SlotPublication, SlotTarget } from "../domain/console-slots.ts";
+import {
+  isConsoleRelease,
+  type SlotPublication,
+  type SlotTarget,
+} from "../domain/console-slots.ts";
+import { assertSnapshotRuntime } from "../shared/save-compatibility.ts";
 import type { LocalBlobStore } from "../storage/blobs.ts";
 import {
   ProgressError,
@@ -125,8 +131,10 @@ export class SaveService {
     base: string | null,
     revisionId: string,
     slot?: SlotTarget,
+    runtime?: RuntimeIdentity,
   ) {
     const manifest = await this.revisions.restoreManifest(owner, profileId, revisionId, slot);
+    if (runtime && manifest.kind === "snapshot") assertSnapshotRuntime(manifest.runtime, runtime);
     for (const artifact of manifest.artifacts) await this.blobs.read(artifact);
     return this.revisions.publish(
       owner,
@@ -135,7 +143,11 @@ export class SaveService {
       manifest,
       "restore",
       false,
-      slot ? { restore: { ...slot, revisionId } } : undefined,
+      slot
+        ? { restore: { ...slot, revisionId } }
+        : runtime && isConsoleRelease(manifest.releaseId)
+          ? {}
+          : undefined,
     );
   }
 }

@@ -65,5 +65,10 @@ export const restoreBody = {
   type: "object",
   required: ["baseRevision", "revisionId"],
   additionalProperties: false,
-  properties: { baseRevision, revisionId: identifier, slot: slotTarget },
+  properties: {
+    baseRevision,
+    revisionId: identifier,
+    slot: slotTarget,
+    runtime: uploadMetadata.properties.runtime,
+  },
 } as const;

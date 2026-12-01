@@ -1,6 +1,7 @@
 import type { ArtifactRef, RuntimeIdentity } from "../../src/domain/artifacts.ts";
 import type { Game } from "../../src/library/catalog.ts";
 import { MessageError, message } from "../../src/shared/messages.ts";
+import { assertSnapshotRuntime } from "../../src/shared/save-compatibility.ts";
 import type { Revision } from "../../src/storage/revisions.ts";
 import { ApiError } from "../api.ts";
 import type { RuntimeProgress } from "./types.ts";
@@ -35,17 +36,8 @@ export async function verifyBytes(
 export function assertCompatible(game: Game, revision: Revision, runtime: RuntimeIdentity): void {
   if (revision.manifest.releaseId !== game.id)
     throw new MessageError(message("runtime.releaseMismatch"));
-  if (revision.manifest.kind === "snapshot") {
-    const saved = revision.manifest.runtime;
-    if (
-      !saved ||
-      saved.adapter !== runtime.adapter ||
-      saved.core !== runtime.core ||
-      saved.version !== runtime.version
-    ) {
-      throw new MessageError(message("runtime.snapshotMismatch"));
-    }
-  }
+  if (revision.manifest.kind === "snapshot")
+    assertSnapshotRuntime(revision.manifest.runtime, runtime);
 }
 
 export async function downloadProgress(

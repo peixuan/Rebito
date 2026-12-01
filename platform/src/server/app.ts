@@ -2,6 +2,7 @@ import helmet from "@fastify/helmet";
 import Fastify from "fastify";
 import { EditorError } from "../editors/types.ts";
 import { LibraryError } from "../library/upload-settings.ts";
+import { SaveCompatibilityError } from "../shared/save-compatibility.ts";
 import { DiskSpaceError } from "../storage/capacity.ts";
 import { ProgressError } from "../storage/revisions.ts";
 import { browserPolicy } from "./browser-policy.ts";
@@ -43,6 +44,10 @@ export function createApp(logStream?: { write(message: string): void }) {
   app.get("/health/live", async () => ({ status: "ok" }));
 
   app.setErrorHandler((error, _request, reply) => {
+    if (error instanceof SaveCompatibilityError)
+      return reply
+        .code(422)
+        .send({ error: "incompatible_save", displayMessage: error.displayMessage });
     if (error instanceof LibraryError)
       return reply
         .code(error.statusCode)

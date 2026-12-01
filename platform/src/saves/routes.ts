@@ -1,7 +1,11 @@
 import multipart from "@fastify/multipart";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool } from "pg";
-import { assertProgressManifest, progressLimits } from "../domain/artifacts.ts";
+import {
+  assertProgressManifest,
+  progressLimits,
+  type RuntimeIdentity,
+} from "../domain/artifacts.ts";
 import type { SlotTarget, SlotWrite } from "../domain/console-slots.ts";
 import type { LocalLibrary } from "../library/catalog.ts";
 import { pendingDeletions } from "../library/deletion-records.ts";
@@ -205,7 +209,14 @@ export async function registerSaves(
     },
   );
   app.post<
-    Params & { Body: { baseRevision: string | null; revisionId: string; slot?: SlotTarget } }
+    Params & {
+      Body: {
+        baseRevision: string | null;
+        revisionId: string;
+        slot?: SlotTarget;
+        runtime?: RuntimeIdentity;
+      };
+    }
   >(
     "/api/profiles/:id/restore",
     {
@@ -222,6 +233,7 @@ export async function registerSaves(
             request.body.baseRevision,
             request.body.revisionId,
             request.body.slot,
+            request.body.runtime,
           ),
         ),
   );
