@@ -1,3 +1,4 @@
+import type { SlotWrite } from "../../src/domain/console-slots.ts";
 import type { Revision } from "../../src/storage/revisions.ts";
 import { ApiError, api } from "../api.ts";
 import { verifyBytes } from "./progress.ts";
@@ -27,6 +28,7 @@ export async function publishProgress(
   baseRevision: string | null,
   progress: RuntimeProgress,
   backup = false,
+  slot?: SlotWrite | null,
 ) {
   const body = new FormData();
   body.append(
@@ -36,6 +38,7 @@ export async function publishProgress(
       runtime: progress.runtime,
       releaseId,
       baseRevision,
+      slot,
       ...(backup ? { backup: true } : {}),
     }),
   );

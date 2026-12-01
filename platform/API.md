@@ -70,9 +70,27 @@ relative filenames. Limits are 128 files and 64 MiB total, with two simultaneous
 uploads per process. Hashes are computed by the server. A conflict never replaces
 the newer head; fetch history before choosing how to retry. Restore creates a new
 revision. For DOS, publication replaces the ordinary head and keeps protected
-backups; console history rotates. The publication response's `parentId` identifies
+backups. Console slots retain their assigned snapshots. The publication response's `parentId` identifies
 the exact input accepted (including live editor writeback). History reads link
 only the revisions still retained.
+
+### Console save slots
+
+Each console profile owns slots 1–10 and custom saves 11–15. GET
+`/api/profiles/:id/slots` lists occupied slots with their revision, assignment
+token, name and save time. On capture, set `metadata.slot` to
+`{number, expectedToken}` to replace that slot, or `null` for the resume point.
+Use a null token to fill an empty slot. Include `name` when capturing directly
+into a new custom slot. Existing clients may omit the `slot` field.
+
+POST to the slots endpoint with `{target, edit}` to manage a custom slot.
+`target` has the same number and token fields. The edit action is `copy`
+(with an owned revision from that profile and a name in `revisionId` and `name`),
+`rename` (with `name`), or `delete`. A copy references the same immutable data.
+To load a slot, include its `slot` target in the regular restore request.
+Capture and restore check both the profile head and the slot token at publication.
+Occupied slots survive history rotation. Unreferenced slot-managed checkpoints
+become eligible for disk cleanup when superseded.
 
 ## Editors
 

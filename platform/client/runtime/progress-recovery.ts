@@ -1,3 +1,4 @@
+import { isConsoleRelease } from "../../src/domain/console-slots.ts";
 import type { Profile, Revision } from "../../src/storage/revisions.ts";
 import { ApiError, api } from "../api.ts";
 import { verifyBytes } from "./progress.ts";
@@ -34,7 +35,14 @@ export function createProgressRecovery(releaseId: string, name: string, progress
     target ??= await api<Profile>("profiles", { releaseId, name, creationKey });
     let saved: Revision;
     try {
-      saved = await publishProgress(target.id, releaseId, null, progress);
+      saved = await publishProgress(
+        target.id,
+        releaseId,
+        null,
+        progress,
+        false,
+        isConsoleRelease(releaseId) ? null : undefined,
+      );
     } catch (cause) {
       if (!(cause instanceof ApiError) || cause.status !== 409) throw cause;
       const history = await api<Revision[]>(`profiles/${target.id}/revisions`);

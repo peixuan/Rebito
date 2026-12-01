@@ -2,15 +2,21 @@ import multipart from "@fastify/multipart";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { Pool } from "pg";
 import { assertProgressManifest, progressLimits } from "../domain/artifacts.ts";
+import type { SlotTarget, SlotWrite } from "../domain/console-slots.ts";
 import type { LocalLibrary } from "../library/catalog.ts";
 import { pendingDeletions } from "../library/deletion-records.ts";
 import { ProgressError } from "../storage/revisions.ts";
 import { idParameters, profileBody, restoreBody, uploadMetadata } from "./http-schema.ts";
 import type { SaveFile, SaveMetadata, SaveService } from "./service.ts";
+import { registerSlotRoutes } from "./slot-routes.ts";
 import { UploadBusyError, UploadQueue } from "./upload-queue.ts";
 
 type Params = { Params: { id: string } };
-type Upload = SaveMetadata & { baseRevision: string | null; backup?: boolean };
+type Upload = SaveMetadata & {
+  baseRevision: string | null;
+  backup?: boolean;
+  slot?: SlotWrite | null;
+};
 function badRequest(message: string, statusCode = 400) {
   return Object.assign(new Error(message), { statusCode });
 }
@@ -81,6 +87,7 @@ export async function registerSaves(
       headerPairs: 20,
     },
   });
+  registerSlotRoutes(app, service.revisions);
   app.get("/api/profiles", async (request) => service.revisions.list(request.ownerId));
   app.get("/api/storage", async (request) => service.revisions.usage(request.ownerId));
   app.post<{ Body: { releaseId: string; name: string; creationKey?: string } }>(
@@ -174,7 +181,7 @@ export async function registerSaves(
       try {
         const revision = await uploads.run(controller.signal, async () => {
           const { metadata, files } = await readUpload(request);
-          const { baseRevision, backup, ...progress } = metadata;
+          const { baseRevision, backup, slot, ...progress } = metadata;
           return service.publish(
             request.ownerId,
             request.params.id,
@@ -183,6 +190,7 @@ export async function registerSaves(
             files,
             "game",
             backup,
+            slot === undefined ? undefined : slot ? { write: slot } : {},
           );
         });
         return reply.code(201).send(revision);
@@ -196,7 +204,9 @@ export async function registerSaves(
       }
     },
   );
-  app.post<Params & { Body: { baseRevision: string | null; revisionId: string } }>(
+  app.post<
+    Params & { Body: { baseRevision: string | null; revisionId: string; slot?: SlotTarget } }
+  >(
     "/api/profiles/:id/restore",
     {
       schema: { params: idParameters, body: restoreBody },
@@ -211,6 +221,7 @@ export async function registerSaves(
             request.params.id,
             request.body.baseRevision,
             request.body.revisionId,
+            request.body.slot,
           ),
         ),
   );

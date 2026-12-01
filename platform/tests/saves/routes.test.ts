@@ -419,4 +419,65 @@ describe("authenticated save HTTP API", () => {
     ).json();
     expect(profiles.find((entry: { id: string }) => entry.id === id).headId).toBe(first.id);
   });
+
+  it("keeps slot operations private, validates targets and restores the selected snapshot", async () => {
+    const id = await profile();
+    const url = `/api/profiles/${id}/slots`;
+    const headers = { origin, cookie: alice };
+    const read = () => app.inject({ url, headers });
+    const target = { number: 11, expectedToken: null };
+    const post = (payload: object, cookie = alice) =>
+      app.inject({ method: "POST", url, headers: { origin, cookie }, payload });
+    expect((await app.inject(url)).statusCode).toBe(401);
+    expect((await app.inject({ url, headers: { cookie: bob } })).statusCode).toBe(404);
+    expect((await read()).json()).toEqual([]);
+    expect(
+      (await upload(id, { ...metadata, slot: { number: 0, expectedToken: null } })).statusCode,
+    ).toBe(400);
+    const saved = await upload(id, { ...metadata, slot: { number: 10, expectedToken: null } });
+    expect(saved.statusCode).toBe(201);
+    const revisionId = saved.json().id;
+    const edit = { action: "copy", revisionId, name: "Before battle" };
+    expect((await post({ target, edit }, bob)).statusCode).toBe(404);
+    expect((await post({ target, edit: { action: "copy", name: "Invalid" } })).statusCode).toBe(
+      400,
+    );
+    expect((await post({ target, edit })).statusCode).toBe(200);
+    expect((await post({ target, edit })).statusCode).toBe(409);
+    const custom = (await read()).json()[1];
+    expect(custom).toMatchObject({ number: 11, name: edit.name, revisionId });
+    const slot = { number: 11, expectedToken: custom.token };
+    const restored = await app.inject({
+      method: "POST",
+      url: `/api/profiles/${id}/restore`,
+      headers,
+      payload: { slot, baseRevision: revisionId, revisionId },
+    });
+    expect(restored.statusCode).toBe(201);
+    expect(restored.json().manifest).toEqual(saved.json().manifest);
+    expect(
+      (await post({ target: slot, edit: { action: "rename", name: "After battle" } })).statusCode,
+    ).toBe(200);
+    expect((await post({ target: slot, edit: { action: "delete" } })).statusCode).toBe(409);
+    const renamed = (await read()).json()[1];
+    expect(
+      (
+        await post({
+          target: { number: 11, expectedToken: renamed.token },
+          edit: { action: "delete" },
+        })
+      ).statusCode,
+    ).toBe(200);
+    expect((await read()).json()).toHaveLength(1);
+    const live = await upload(id, {
+      ...metadata,
+      baseRevision: restored.json().id,
+      slot: { ...target, name: "Live capture" },
+    });
+    expect(live.statusCode).toBe(201);
+    expect((await read()).json()[1]).toMatchObject({
+      name: "Live capture",
+      revisionId: live.json().id,
+    });
+  });
 });
