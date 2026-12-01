@@ -71,6 +71,7 @@ h1 {
   border-radius: 4px;
 }
 .project-links {
+  color: var(--muted);
   max-width: 1440px;
   margin: auto;
   padding: 8px clamp(12px, 3vw, 48px) 20px;

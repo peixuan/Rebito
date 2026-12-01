@@ -17,7 +17,8 @@ Name sources: [Li Qingzhao's Ru Meng Ling](https://zh.wikisource.org/zh-hans/如
 [Latin: rebito](https://www.latin-english.com/latin/rebito/)
 
 Games run on players' devices. The server handles authentication, the game library,
-save revisions and optional game-specific save editors.
+save revisions and optional game-specific save editors. The page footer shows the
+application version and links to the source used by the deployment.
 
 ![The Rebito library with platform filters, three original demos and the River crossing profile](https://github.com/peixuan/Rebito/releases/download/docs-images-2026-11-30/library.png)
 

@@ -19,6 +19,7 @@ export default defineConfig(({ command }) => ({
   ],
   publicDir: command === "build" ? ".runtime-cache/public" : false,
   define: {
+    __APP_VERSION__: JSON.stringify(JSON.parse(readFileSync("package.json", "utf8")).version),
     __RUNTIME_FINGERPRINTS__: JSON.stringify(
       runtimeIdentities(JSON.parse(readFileSync("runtime-lock.json", "utf8"))),
     ),

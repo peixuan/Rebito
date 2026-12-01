@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { chinese } from "./locales.ts";
 
@@ -28,6 +29,11 @@ test("registers, retains a session, reports a bad password and logs out", async 
   const email = `browser-${Date.now()}@example.test`;
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Sign in to your library" })).toBeVisible();
+  const { version } = JSON.parse(
+    readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
+  );
+  const release = page.getByRole("contentinfo").getByText(`Rebito v${version}`, { exact: true });
+  await expect(release).toBeVisible();
   const source = page.getByRole("contentinfo").getByRole("link", { name: "Application source" });
   await expect(source).toHaveAttribute("href", "https://github.com/peixuan/Rebito");
   await expect(source).toHaveAttribute("target", "_blank");
@@ -45,6 +51,7 @@ test("registers, retains a session, reports a bad password and logs out", async 
   await page.reload();
   await expect(page.locator(".account-actions")).toContainText("Browser tester");
   await expect(source).toBeVisible();
+  await expect(release).toBeVisible();
   const accountMenu = page.locator(".user-menu summary");
   await expect(accountMenu).toHaveAccessibleName("Signed in Browser tester");
   await accountMenu.click();

@@ -11,6 +11,8 @@ import { t, translate } from "./i18n.ts";
 import SiteHeader from "./SiteHeader.vue";
 import StorageUsage from "./StorageUsage.vue";
 
+declare const __APP_VERSION__: string;
+const version = __APP_VERSION__;
 const AdminLibrary = defineAsyncComponent(() => import("./AdminLibrary.vue"));
 const SavePanel = defineAsyncComponent(() => import("./SavePanel.vue"));
 const LibraryPanel = defineAsyncComponent(() => import("./LibraryPanel.vue"));
@@ -106,8 +108,11 @@ onMounted(refresh);
       <StorageUsage v-if="!administration" :key="session.user.id" :refresh-key="storageVersion" />
     </section>
   </main>
-  <footer v-if="session" class="project-links">
-    <a :href="session.sourceUrl" target="_blank" rel="noopener noreferrer">{{ t("app.source") }}</a>
+  <footer class="project-links">
+    <span>Rebito v{{ version }}</span>
+    <a v-if="session" :href="session.sourceUrl" target="_blank" rel="noopener noreferrer">{{
+      t("app.source")
+    }}</a>
     <a href="/THIRD_PARTY_NOTICES.txt" target="_blank" rel="noopener noreferrer">{{
       t("app.notices")
     }}</a>

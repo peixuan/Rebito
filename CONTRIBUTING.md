@@ -84,6 +84,16 @@ The publication branch must descend from
 remain unchanged; modern commit rules apply to subsequent platform work. Secret
 scanning still covers the entire reachable history, including the template.
 
+## Release versions
+
+The application version lives in [platform/package.json](platform/package.json).
+Both direct and Docker builds display it in the footer with a `v` prefix.
+For a version change, run `npm version <version> --no-git-tag-version` from
+`platform/` and commit the manifest and lockfile together. Once the release
+commit has passed CI on `main`, create the matching annotated Git tag
+(for example, `v0.1.0`) on that exact commit. The private site's source link
+identifies its deployed commit even between tagged releases.
+
 ## Quality gates
 
 - Formatting and lint for application, tests and root repository scripts; run
