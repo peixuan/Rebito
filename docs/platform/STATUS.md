@@ -10,6 +10,8 @@ See the [player guide](../../platform/PLAYING.md#keep-a-point-you-can-return-to)
 [slot API](../../platform/API.md#console-save-slots). PostgreSQL regressions cover
 quota credit, isolation, stale tokens and shared snapshots. The NES player regression
 compares the on-screen color before and after loading two different saved states.
+Restoring a slot replaced on another device reports the change even after its old
+snapshot has been reclaimed. The player refreshes the list and keeps the game paused.
 Upgrading the application schema from version 8 to 9 preserved four DOS and NES revisions,
 including their heads, parent links, protection and bytes after the first numbered save.
 

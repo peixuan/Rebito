@@ -479,5 +479,21 @@ describe("authenticated save HTTP API", () => {
       name: "Live capture",
       revisionId: live.json().id,
     });
+    const current = (await read()).json()[1];
+    const previous = { number: current.number, expectedToken: current.token };
+    const replacement = await upload(id, {
+      ...metadata,
+      baseRevision: live.json().id,
+      slot: previous,
+    });
+    expect(replacement.statusCode).toBe(201);
+    const stale = await app.inject({
+      method: "POST",
+      url: `/api/profiles/${id}/restore`,
+      headers,
+      payload: { slot: previous, baseRevision: replacement.json().id, revisionId: live.json().id },
+    });
+    expect(stale.statusCode).toBe(409);
+    expect(stale.json()).toMatchObject({ error: "slot_changed" });
   });
 });

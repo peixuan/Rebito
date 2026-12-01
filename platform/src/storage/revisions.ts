@@ -109,6 +109,32 @@ export class RevisionRepository {
     return readSlots(this.database, owner, profileId);
   }
 
+  /** Resolve the selected revision and its slot in one read, even after reclamation. */
+  async restoreManifest(owner: string, profileId: string, revisionId: string, slot?: SlotTarget) {
+    const {
+      rows: [row],
+    } = await this.database.query<{
+      release_id: string;
+      manifest: ProgressManifest | null;
+      selected_id: string | null;
+      token: string | null;
+    }>(
+      `SELECT p.release_id, r.manifest, s.revision_id AS selected_id, s.token
+       FROM profiles p LEFT JOIN revisions r ON r.profile_id=p.id AND r.id=$3
+       LEFT JOIN console_slots s ON s.profile_id=p.id AND s.number=$4
+       WHERE p.owner_id=$1 AND p.id=$2`,
+      [owner, profileId, revisionId, slot?.number ?? null],
+    );
+    if (!row) throw new ProgressError("not_found");
+    if (slot) {
+      if (!isConsoleRelease(row.release_id)) throw new ProgressError("release_mismatch");
+      if (row.token !== slot.expectedToken || row.selected_id !== revisionId)
+        throw new ProgressError("slot_changed");
+    }
+    if (!row.manifest) throw new ProgressError("not_found");
+    return row.manifest;
+  }
+
   editSlot(owner: string, profileId: string, target: SlotTarget, edit: CustomSlotEdit) {
     return this.transaction(owner, (db) => editCustomSlot(db, owner, profileId, target, edit));
   }

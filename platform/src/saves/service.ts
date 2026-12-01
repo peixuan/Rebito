@@ -126,14 +126,13 @@ export class SaveService {
     revisionId: string,
     slot?: SlotTarget,
   ) {
-    const revision = await this.revisions.read(owner, revisionId);
-    if (revision.profileId !== profileId) throw new ProgressError("not_found");
-    for (const artifact of revision.manifest.artifacts) await this.blobs.read(artifact);
+    const manifest = await this.revisions.restoreManifest(owner, profileId, revisionId, slot);
+    for (const artifact of manifest.artifacts) await this.blobs.read(artifact);
     return this.revisions.publish(
       owner,
       profileId,
       base,
-      revision.manifest,
+      manifest,
       "restore",
       false,
       slot ? { restore: { ...slot, revisionId } } : undefined,

@@ -94,6 +94,21 @@ it("retains ten numbered points and five independent bookmarks through overwrite
   });
   expect((await f.service.file("alice", saved.id, "save.srm"))[0]).toBe(99);
 });
+it("reports a changed slot when the selected revision has already been reclaimed", async () => {
+  const first = await save(null, 1, { write: empty(1) });
+  const target = { number: 1, expectedToken: (await at(1)).token };
+  const latest = await save(first.id, 2, { write: target });
+  await expect(f.repository.read("alice", first.id)).rejects.toMatchObject({ code: "not_found" });
+  await expect(
+    f.service.restore("alice", profile, latest.id, first.id, target),
+  ).rejects.toMatchObject({ code: "slot_changed" });
+  await expect(
+    f.service.restore("bob", profile, latest.id, first.id, target),
+  ).rejects.toMatchObject({ code: "not_found" });
+  expect((await at(1)).revisionId).toBe(latest.id);
+  expect((await f.repository.list("alice"))[0]?.headId).toBe(latest.id);
+});
+
 it("credits a replacement at quota and rejects competing, stale or foreign writes", async () => {
   const first = await save(null, 1, { write: empty(1) });
   const slot = await at(1);
