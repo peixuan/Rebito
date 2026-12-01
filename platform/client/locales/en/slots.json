@@ -1,0 +1,23 @@
+{
+  "slots.label": "Save slot",
+  "slots.changed": "This slot changed on another device. Check the updated selection before trying again.",
+  "slots.source": "Save from",
+  "slots.live": "Current game",
+  "slots.selection": "Selected slot",
+  "slots.resume": "Last resume point",
+  "slots.numbered": "Numbered slots",
+  "slots.number": "Slot {number}",
+  "slots.saved": "Saved",
+  "slots.empty": "Empty",
+  "slots.custom": "Custom saves",
+  "slots.load": "Load slot",
+  "slots.copy": "Save as…",
+  "slots.rename": "Rename",
+  "slots.delete": "Delete custom save",
+  "slots.count": "Custom saves: {used}/{max}",
+  "slots.name": "Save name",
+  "slots.confirm": "Save name",
+  "slots.deleteConfirm": "Delete “{name}” from this profile?",
+  "slots.restoreConfirm": "Load “{name}” and replace the current game state? Play since your last save will be lost.",
+  "slots.restored": "The selected save is ready to play."
+}

@@ -4,6 +4,7 @@ import Message from "primevue/message";
 import {
   computed,
   defineAsyncComponent,
+  nextTick,
   onBeforeUnmount,
   onMounted,
   reactive,
@@ -11,10 +12,17 @@ import {
   shallowRef,
   watch,
 } from "vue";
+import type {
+  ConsoleSlot,
+  CustomSlotEdit,
+  SlotTarget,
+  SlotWrite,
+} from "../src/domain/console-slots.ts";
 import type { Game } from "../src/library/catalog.ts";
 import { type DisplayText, displayMessage, MessageError, message } from "../src/shared/messages.ts";
 import type { Profile, Revision } from "../src/storage/revisions.ts";
-import { ApiError, errorText } from "./api.ts";
+import { ApiError, api, errorText } from "./api.ts";
+import ConsoleSaveSlots from "./ConsoleSaveSlots.vue";
 import { formatDate, i18n, t, translate } from "./i18n.ts";
 import type { NesCheats } from "./nes-cheats/runtime.ts";
 import PlayerControls from "./PlayerControls.vue";
@@ -34,6 +42,7 @@ const NesCheatPanel = defineAsyncComponent(() => import("./nes-cheats/NesCheatPa
 const props = defineProps<{
   game: Game;
   profileId: string;
+  slots: ConsoleSlot[] | null;
   baseRevision: string | null;
   revision: Revision | null;
   editorDirty: boolean;
@@ -104,8 +113,17 @@ async function perform(action: () => Promise<void>) {
     await action();
     return true;
   } catch (cause) {
-    if (cause instanceof ApiError && cause.status === 409) markConflict();
-    else error.value = runtimeErrorText(cause);
+    if (
+      cause instanceof ApiError &&
+      cause.status === 409 &&
+      cause.message !== "slot_changed" &&
+      handle
+    )
+      markConflict();
+    else {
+      error.value = runtimeErrorText(cause);
+      if (cause instanceof ApiError && cause.status === 409) emit("refresh");
+    }
     return false;
   } finally {
     busy.value = false;
@@ -205,7 +223,11 @@ async function stop() {
     integerPixels.value = true;
   }
 }
-async function save(mode: "manual" | "automatic" | "backup" = "manual", keepPaused = false) {
+async function save(
+  mode: "manual" | "automatic" | "backup" = "manual",
+  keepPaused = false,
+  target?: SlotWrite,
+) {
   const automatic = mode === "automatic";
   const current = handle;
   if (!current || !ready.value || busy.value || pendingSync.value || conflict.value) return false;
@@ -236,6 +258,7 @@ async function save(mode: "manual" | "automatic" | "backup" = "manual", keepPaus
           base,
           progress,
           mode === "backup",
+          props.game.system === "dos" ? undefined : (target ?? null),
         );
         base = revision.id;
         runningRevision = revision;
@@ -260,6 +283,59 @@ async function save(mode: "manual" | "automatic" | "backup" = "manual", keepPaus
       paused.value = true;
       throw cause;
     }
+  });
+}
+const slotsLocked = computed(
+  () =>
+    busy.value ||
+    stopping.value ||
+    props.workspaceBusy ||
+    props.editorDirty ||
+    pendingSync.value ||
+    conflict.value ||
+    (active.value && !ready.value),
+);
+async function editSlot(target: SlotTarget, edit: CustomSlotEdit) {
+  if (slotsLocked.value) return false;
+  busy.value = true;
+  error.value = "";
+  try {
+    await api(`profiles/${props.profileId}/slots`, { target, edit });
+    return true;
+  } catch (cause) {
+    error.value = errorText(cause);
+    return false;
+  } finally {
+    emit("refresh");
+    busy.value = false;
+  }
+}
+async function loadSlot(slot: ConsoleSlot) {
+  if (
+    slotsLocked.value ||
+    !window.confirm(
+      t("slots.restoreConfirm", { name: slot.name ?? t("slots.number", { number: slot.number }) }),
+    )
+  )
+    return;
+  const restart = active.value;
+  await perform(async () => {
+    if (handle) {
+      handle.pause();
+      paused.value = true;
+      snapshotSession.invalidate();
+    }
+    const revision = await api<Revision>(`profiles/${props.profileId}/restore`, {
+      baseRevision: restart ? base : props.baseRevision,
+      revisionId: slot.revisionId,
+      slot: { number: slot.number, expectedToken: slot.token },
+    });
+    if (restart) await stop();
+    base = revision.id;
+    emit("saved", revision);
+    await nextTick();
+    if (restart) active.value = true;
+    else notice.value = message("slots.restored");
   });
 }
 async function stopAndSave() {
@@ -492,6 +568,7 @@ defineExpose({
           @click="save('manual', true)"
         />
         <Button
+          v-if="game.system === 'dos'"
           :label="t('player.save')"
           size="small"
           :disabled="!ready || pendingSync || conflict || (game.system !== 'dos' && editorDirty)"
@@ -560,6 +637,17 @@ defineExpose({
         />
       </template>
     </div>
+    <ConsoleSaveSlots
+      v-if="game.system !== 'dos'"
+      :slots="slots"
+      :disabled="slotsLocked"
+      :active="active"
+      :ready="ready"
+      :edit="editSlot"
+      :head="baseRevision"
+      :capture="(target) => save('manual', false, target)"
+      @restore="loadSlot"
+    />
     <Message v-if="error" severity="error" role="alert">{{ translate(error) }}</Message>
     <Message v-if="notice" severity="success" role="status">{{ translate(notice) }}</Message>
     <p v-if="active && !ready && !error" role="status">{{ t("player.starting") }}</p>

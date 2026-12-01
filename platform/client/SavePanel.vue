@@ -2,6 +2,7 @@
 import Button from "primevue/button";
 import Message from "primevue/message";
 import { computed, defineAsyncComponent, onMounted, ref } from "vue";
+import type { ConsoleSlot } from "../src/domain/console-slots.ts";
 import type { EditorBatch } from "../src/editors/service.ts";
 import type { Game } from "../src/library/catalog.ts";
 import { type DisplayText, message } from "../src/shared/messages.ts";
@@ -17,6 +18,7 @@ const EditorPanel = defineAsyncComponent(() => import("./EditorPanel.vue"));
 const props = defineProps<{ game: Game; profile: Profile }>();
 const emit = defineEmits<{ back: []; recovered: [profile: Profile]; changed: [] }>();
 const revisions = ref<Revision[]>([]);
+const slots = ref<ConsoleSlot[] | null>(null);
 const head = ref(props.profile.headId);
 const files = ref<File[]>([]);
 const input = ref<HTMLInputElement | null>(null);
@@ -36,11 +38,13 @@ const cloudEditLocked = computed(
 );
 async function refresh() {
   const sequence = ++refreshSequence;
-  const [history, profiles] = await Promise.all([
+  const [history, profiles, occupied] = await Promise.all([
     api<Revision[]>(`profiles/${props.profile.id}/revisions`),
     api<Profile[]>("profiles"),
+    props.game.system === "dos" ? null : api<ConsoleSlot[]>(`profiles/${props.profile.id}/slots`),
   ]);
   if (sequence !== refreshSequence) return;
+  slots.value = occupied;
   revisions.value = history;
   head.value = profiles.find((profile) => profile.id === props.profile.id)?.headId ?? null;
   emit("changed");
@@ -157,8 +161,9 @@ onMounted(() => perform(refresh));
       ref="player"
       :game="game"
       :profile-id="profile.id"
+      :slots="slots"
       :editor-dirty="editorDirty"
-      :workspace-busy="busy"
+      :workspace-busy="busy || historyBusy"
       :base-revision="head"
       :revision="revisions.find((revision) => revision.id === head) ?? null"
       @saved="published"

@@ -179,17 +179,21 @@ test("associates the MD editor and applies bilingual drafts to the paused runnin
   await page.getByLabel(chinese("app.language")).selectOption("en");
   await editor.getByRole("button", { name: "Party", exact: true }).click();
   await editor.getByLabel("Meseta", { exact: true }).fill("12345");
+  const receipt = page.waitForResponse(
+    (r) => r.url().endsWith(`/revisions/${original.id}/editor`) && r.status() === 201,
+  );
   await editor.getByRole("button", { name: "Save edits", exact: true }).click();
   await expect(editor.getByRole("status")).toContainText("Edits were saved");
   await expect(page.getByRole("button", { name: "Resume game", exact: true })).toBeEnabled();
   await expect(editor.getByLabel("Meseta", { exact: true })).toBeDisabled();
   const edited = (await history())[0];
-  expect(edited?.parentId).toBe(original.id);
+  expect(await (await receipt).json()).toMatchObject({ id: edited?.id, parentId: original.id });
+  expect(edited?.parentId).toBe(original.parentId);
   expect(edited?.source).toBe("editor");
   expect(edited?.manifest.runtime).toEqual(original.manifest.runtime);
   expect(edited?.manifest.artifacts.find((file) => file.name === "save.srm")).toEqual(nativeSave);
   await page.getByRole("button", { name: "Save to account", exact: true }).click();
-  await expect.poll(async () => (await history()).length).toBe(3);
+  await expect.poll(async () => (await history()).map((r) => r.source)).toEqual(["game"]);
   await expect(editor.getByLabel("Meseta", { exact: true })).toBeEnabled();
   const captured = (await history())[0];
   const state = await page.request.get(
@@ -233,7 +237,10 @@ test("associates the MD editor and applies bilingual drafts to the paused runnin
   await editor.getByRole("button", { name: "Save edits", exact: true }).click();
   await expect(editor.getByRole("alert")).toBeVisible();
   expect(failedPreview).toBe(true);
-  expect(await history()).toHaveLength(4);
+  expect((await history()).map((r) => [r.source, r.parentId])).toEqual([
+    ["editor", captured?.id],
+    ["game", null],
+  ]);
   await editor.getByRole("button", { name: "Discard draft and reload", exact: true }).click();
   await editor.getByRole("button", { name: "Party", exact: true }).click();
   await expect(editor.getByLabel("Meseta", { exact: true })).toHaveValue("12400");

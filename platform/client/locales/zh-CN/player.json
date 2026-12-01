@@ -29,7 +29,7 @@
   "player.stopHelp": "先同步游戏进度再停止；同步失败时保留游戏窗口。",
   "player.mouseHelp": "点击游戏画面捕获鼠标，Esc 释放。",
   "player.dosSyncHelp": "每 30 秒自动同步已变化的游戏存档；停止或离开游戏前也会同步。",
-  "player.consoleSyncHelp": "保存到账号会保留即时进度；停止游戏前也会保存。",
+  "player.consoleSyncHelp": "保存到账号会覆盖所选存档槽。停止游戏时会单独保存续玩进度。",
   "player.starting": "正在启动模拟器…",
   "player.dosControls": "点击画面后使用键盘和鼠标；具体操作以游戏内说明为准。相对鼠标模式下按 Esc 释放鼠标。",
   "player.frame": "游戏模拟器",

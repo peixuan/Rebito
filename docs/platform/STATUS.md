@@ -2,6 +2,17 @@
 
 Updated: 2026-12-01 (Asia/Shanghai).
 
+## Console saves
+
+The player supports ten numbered slots and five named saves per console profile.
+The resume point advances independently when a player stops or captures for editing.
+See the [player guide](../../platform/PLAYING.md#keep-a-point-you-can-return-to) and
+[slot API](../../platform/API.md#console-save-slots). PostgreSQL regressions cover
+quota credit, isolation, stale tokens and shared snapshots. The NES player regression
+compares the on-screen color before and after loading two different saved states.
+Upgrading the application schema from version 8 to 9 preserved four DOS and NES revisions,
+including their heads, parent links, protection and bytes after the first numbered save.
+
 ## Installation and accounts
 
 The [direct build](../../platform/README.md#build-and-run-without-docker) uses Node.js

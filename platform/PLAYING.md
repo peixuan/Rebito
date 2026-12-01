@@ -41,9 +41,17 @@ does not automatically load a slot.
 - **DOS** keeps one current save per profile, including its configured files
   and in-game slots. Choose **Back up current game** while playing, or **Back up
   this cloud save** in history, before an import or a change you may want to undo.
-- **Consoles** retain recent history and a selection of older points. Use
-  **Protect** to keep a particular revision. Protected points and backups still
-  count toward the account's allowance.
+- **Consoles** have ten numbered slots in each profile. Select a slot and use
+  **Save to account** to fill or replace it. **Load slot** restores its native
+  saves and captured emulator state. Confirming a load replaces current play.
+- **Save as…** keeps the selected save or captures the running game directly into
+  one of five extra named slots. With the game stopped and an empty slot selected,
+  it copies your resume point.
+  You can load, overwrite, rename or delete a custom save. A copy initially
+  shares the original data and survives overwriting the original slot.
+- Stopping or synchronizing a console updates its separate resume point.
+  **Start game** continues from that point. Earlier saves created before slots
+  were introduced remain in **Revision history** under their existing policy.
 - In **Revision history**, choose **Restore this revision** to make it current.
   In a stopped game, individual file links download the saved bytes. A native
   save is usually more portable across emulator upgrades than a snapshot.

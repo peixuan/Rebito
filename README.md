@@ -30,8 +30,9 @@ save revisions and optional game-specific save editors.
 - Saves are private to each account. Revision checks, bounded queuing and safe
   retries protect concurrent saves; conflicts preserve local progress.
 - DOS profiles keep one current collection of game files, including in-game slots,
-  plus any backups a player makes. Console profiles support snapshots and native
-  battery saves where available. Players can protect points from history rotation.
+  plus any backups a player makes. Each console profile has ten numbered slots,
+  five additional named saves and a separate resume point. Snapshots include
+  native battery saves when the game supports them.
 - DOS save editors cover Uncharted Waters II, Heroes of Jin Yong and Sangokushi
   Eiketsuden. Phantasy Star IV (MD) and Romance of the Three Kingdoms III
   (Mega CD) use game-specific memory editors. The independent NES live editor

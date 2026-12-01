@@ -29,7 +29,7 @@
   "player.stopHelp": "Synchronize before stopping. The game window remains open if synchronization fails.",
   "player.mouseHelp": "Click the game to capture the mouse. Press Esc to release it.",
   "player.dosSyncHelp": "Changed game saves are synchronized every 30 seconds, and before stopping or leaving the game.",
-  "player.consoleSyncHelp": "Save to account preserves the current state. Progress is also saved before stopping.",
+  "player.consoleSyncHelp": "Save to account replaces the selected slot. Stopping saves a separate resume point.",
   "player.starting": "Starting the emulator…",
   "player.dosControls": "Click the display to use the keyboard and mouse. See the game's instructions for controls. In relative mouse mode, press Esc to release the mouse.",
   "player.frame": "Game emulator",

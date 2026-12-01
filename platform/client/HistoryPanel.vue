@@ -139,7 +139,7 @@ async function retry() {
     <Message v-if="notice" severity="info" role="status">{{ translate(notice) }}</Message>
     <p v-if="!entries.length" class="muted">{{ t("saves.empty") }}</p>
     <article
-      v-for="revision in entries"
+      v-for="revision in entries.filter((row) => !row.slotManaged || row.id === head)"
       :key="revision.id"
       class="revision-row"
       :data-revision-id="revision.id"
@@ -174,6 +174,7 @@ async function retry() {
       </div>
       <div class="toolbar">
         <Button
+          v-if="!revision.slotManaged"
           :label="
             revision.protected ? removeLabel : t(dos ? 'history.backupStored' : 'history.protect')
           "

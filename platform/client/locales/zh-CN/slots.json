@@ -1,0 +1,23 @@
+{
+  "slots.label": "存档槽",
+  "slots.changed": "这个存档槽已在其他设备上更改。请核对更新后的存档，再决定是否重试。",
+  "slots.source": "另存来源",
+  "slots.live": "当前游戏画面",
+  "slots.selection": "所选存档",
+  "slots.resume": "上次续玩进度",
+  "slots.numbered": "编号存档",
+  "slots.number": "存档 {number}",
+  "slots.saved": "已保存",
+  "slots.empty": "空",
+  "slots.custom": "自定义存档",
+  "slots.load": "读取存档",
+  "slots.copy": "另存为…",
+  "slots.rename": "重命名",
+  "slots.delete": "删除自定义存档",
+  "slots.count": "自定义存档 {used}/{max}",
+  "slots.name": "存档名称",
+  "slots.confirm": "保存名称",
+  "slots.deleteConfirm": "删除这份进度中的「{name}」吗？",
+  "slots.restoreConfirm": "读取「{name}」并替换当前游戏状态吗？上次保存后的操作会丢失。",
+  "slots.restored": "已恢复所选存档，可以继续游戏。"
+}

@@ -67,6 +67,7 @@ export function errorText(error: unknown): DisplayMessage {
     if (error.message === "disk_space_low") return message("errors.diskSpace");
     if (error.status === 429) return message("errors.rateLimit");
     if (error.status === 401) return message("errors.authentication");
+    if (error.message === "slot_changed") return message("slots.changed");
     if (error.status === 409) return message("errors.conflict");
     if (error.status === 403) return message("errors.forbidden");
     if (error.status === 404) return message("errors.notFound");

@@ -93,9 +93,11 @@ because an upstream documentation page lists a feature.
   inside an app close hook can deadlock against its dedicated storage lease.
 - DOS replaces its unprotected head atomically, retaining manual backups and crediting
   the superseded revision at admission. Keep the original base in the publication
-  receipt for verified live writeback. Console retention keeps heads, predecessors, recent safety points
-  or protected checkpoints. Protect pre-existing history during migration. Recheck
-  manual cleanup previews under the exclusive lease and persist file cleanup intent
+  receipt for verified live writeback. Keep console resume captures separate from
+  the profile's ten numbered and five custom slots. Validate the head and slot token
+  together on capture and restore. Retire superseded working revisions only after
+  checking all slot references. Preserve legacy console history under its retention policy.
+  Recheck manual cleanup previews under the exclusive lease and persist file cleanup intent
   atomically with metadata compaction. Drain the history worker before closing its
   lease or removing storage. See [retention](docs/platform/HISTORY_RETENTION.md).
 - Prefer OIDC integration; LDAP may be federated through an identity provider.

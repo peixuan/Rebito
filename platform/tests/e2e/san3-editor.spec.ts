@@ -183,6 +183,9 @@ test("edits bilingual Mega-CD strategic drafts and verifies the running PicoDriv
   await expect(page.getByLabel("Save files", { exact: true })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Restore this revision" }).first()).toBeDisabled();
   const failedDownloads: string[] = [];
+  const receipt = page.waitForResponse(
+    (r) => r.url().endsWith(`/revisions/${original.id}/editor`) && r.status() === 201,
+  );
   await page.route(
     "**/api/revisions/*/file?name=__runtime%2Fstate.bin",
     async (route) => {
@@ -203,8 +206,9 @@ test("edits bilingual Mega-CD strategic drafts and verifies the running PicoDriv
   const edited = publishedHistory[0];
   expect(failedDownloads).toHaveLength(1);
   expect(failedDownloads[0]).toContain(`/api/revisions/${edited?.id}/file?`);
-  expect(publishedHistory).toHaveLength(3);
-  expect(edited?.parentId).toBe(original.id);
+  expect(publishedHistory).toHaveLength(2);
+  expect(await (await receipt).json()).toMatchObject({ id: edited?.id, parentId: original.id });
+  expect(edited?.parentId).toBe(original.parentId);
   expect(edited?.source).toBe("editor");
   expect(edited?.manifest.runtime).toEqual(original.manifest.runtime);
   expect(edited?.manifest.artifacts.find((file) => file.name === "save.srm")).toEqual(
@@ -223,7 +227,7 @@ test("edits bilingual Mega-CD strategic drafts and verifies the running PicoDriv
   ).toBeEnabled();
   expect(await history()).toEqual(publishedHistory);
   await page.getByRole("button", { name: "Save to account", exact: true }).click();
-  await expect.poll(async () => (await history()).length).toBe(4);
+  await expect.poll(async () => (await history()).map((r) => r.source)).toEqual(["game", "game"]);
   const latest = (await history())[0];
   const saved = await page.request.get(
     `/api/revisions/${latest?.id}/file?name=__runtime%2Fstate.bin`,
