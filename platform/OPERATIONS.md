@@ -25,6 +25,7 @@ Once full, users can review old revisions or delete an entire personal profile
 from the library. The confirmation includes protected points. Logical capacity
 returns when the deletion commits. Shared content stays on disk while referenced.
 
+An existing blob is verified and reused without reserving space for another copy.
 Before new blob writes the app leaves a configurable 1 GiB free-space margin. A
 failed upload preserves the published head; the player remains paused for retry.
 The guard covers this app process's pending writes, not all filesystem writers or

@@ -1,8 +1,9 @@
 import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LocalBlobStore } from "../../src/storage/blobs.ts";
+import { DiskCapacity } from "../../src/storage/capacity.ts";
 
 describe("private blob storage", () => {
   let directory: string;
@@ -23,6 +24,21 @@ describe("private blob storage", () => {
     expect(reference.size).toBe(4);
     expect(await new LocalBlobStore(directory).read(reference)).toEqual(Buffer.from(bytes));
     expect(await readdir(directory)).toEqual([reference.sha256]);
+  });
+
+  it("checks the reserve without budgeting another copy of a verified blob", async () => {
+    const admission = vi.spyOn(DiskCapacity.prototype, "write");
+    try {
+      const bytes = Uint8Array.of(4, 5);
+      const existing = await store.put(bytes);
+      await expect(store.put(bytes)).resolves.toEqual(existing);
+      expect(admission.mock.calls.map(([, required]) => required)).toEqual([2, 0]);
+      const constrained = new LocalBlobStore(directory, Number.MAX_SAFE_INTEGER);
+      await expect(constrained.put(bytes)).rejects.toThrow("Insufficient free storage");
+      expect(await readdir(directory)).toEqual([existing.sha256]);
+    } finally {
+      admission.mockRestore();
+    }
   });
 
   it("copies input before asynchronous work and supports empty saves", async () => {

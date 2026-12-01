@@ -3,6 +3,7 @@ import { link, mkdir, open, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { type ArtifactRef, progressLimits } from "../domain/artifacts.ts";
 import { DiskCapacity } from "./capacity.ts";
+import { syncDirectory } from "./files.ts";
 
 export type BlobRef = Pick<ArtifactRef, "sha256" | "size">;
 
@@ -20,11 +21,24 @@ export class LocalBlobStore {
     // Copy the input so a caller cannot change it between hashing and writing.
     const content = Buffer.from(bytes);
     const sha256 = createHash("sha256").update(content).digest("hex");
-    await mkdir(this.root, { recursive: true, mode: 0o700 });
-    return this.capacity.write(this.root, content.byteLength, () => this.persist(content, sha256));
+    const reference = { sha256, size: content.byteLength };
+    let stored = false;
+    try {
+      await this.read(reference);
+      stored = true;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      await mkdir(this.root, { recursive: true, mode: 0o700 });
+    }
+    return this.capacity.write(this.root, stored ? 0 : content.byteLength, async () => {
+      if (!stored) await this.persist(content, sha256);
+      // A concurrent writer may have just linked the verified object.
+      await syncDirectory(this.root);
+      return reference;
+    });
   }
 
-  private async persist(content: Buffer, sha256: string): Promise<BlobRef> {
+  private async persist(content: Buffer, sha256: string): Promise<void> {
     const temporary = join(this.root, `${randomUUID()}.tmp`);
     try {
       const handle = await open(temporary, "wx", 0o600);
@@ -41,19 +55,9 @@ export class LocalBlobStore {
         if (!(error instanceof Error && "code" in error && error.code === "EEXIST")) throw error;
         await this.read({ sha256, size: content.byteLength });
       }
-      // Linux deployment needs directory fsync to survive a host power loss.
-      if (process.platform !== "win32") {
-        const directory = await open(this.root, "r");
-        try {
-          await directory.sync();
-        } finally {
-          await directory.close();
-        }
-      }
     } finally {
       await rm(temporary, { force: true });
     }
-    return { sha256, size: content.byteLength };
   }
 
   async read(reference: BlobRef): Promise<Uint8Array> {
