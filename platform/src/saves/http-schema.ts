@@ -13,6 +13,7 @@ export const profileBody = {
   properties: {
     releaseId: { type: "string", pattern: "^[a-z0-9][a-z0-9._-]{0,95}$" },
     name: { type: "string", minLength: 1, maxLength: 80, pattern: "\\S" },
+    creationKey: identifier,
   },
 } as const;
 export const uploadMetadata = {

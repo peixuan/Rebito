@@ -42,6 +42,10 @@ operator. Delegated administrators have the same access to management tools.
 
 ## Saves
 
+Profile creation accepts an optional `creationKey` UUID. Retrying with the same key,
+release and name returns the existing profile for that account, even at its profile
+limit. Reusing the key with different inputs returns 409.
+
 | Method and path                        | Behavior                                        |
 | -------------------------------------- | ----------------------------------------------- |
 | `GET /api/profiles`                    | List this user's profiles                       |

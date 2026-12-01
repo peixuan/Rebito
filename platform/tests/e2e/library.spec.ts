@@ -16,7 +16,19 @@ test("creates personal progress, imports bytes, restores history and isolates ac
   await expect(page.getByText("No matching games.")).toBeVisible();
   await selectLibraryGame(page, "Test game");
   await page.getByLabel("Profile name").fill("My first playthrough");
-  await page.getByRole("button", { name: "Create profile" }).click();
+  const create = page.getByRole("button", { name: "Create profile" });
+  await page.route(
+    "**/api/profiles",
+    async (route) => {
+      expect(route.request().method()).toBe("POST");
+      expect((await route.fetch()).status()).toBe(201);
+      await route.abort("failed");
+    },
+    { times: 1 },
+  );
+  await create.click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await create.click();
   await expect(page.getByRole("meter", { name: "Personal profiles" })).toHaveAttribute(
     "value",
     "1",

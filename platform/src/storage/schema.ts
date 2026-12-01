@@ -93,6 +93,17 @@ export async function migrateStorage(database: Pool): Promise<void> {
       );
       await client.query("INSERT INTO schema_versions VALUES (7)");
     }
+    const creationKeys = await client.query(
+      "SELECT version FROM schema_versions WHERE version = 8",
+    );
+    if (!creationKeys.rowCount) {
+      await client.query(`
+        ALTER TABLE profiles ADD COLUMN creation_key uuid;
+        CREATE UNIQUE INDEX profile_creation_key ON profiles(owner_id, creation_key)
+          WHERE creation_key IS NOT NULL;
+        INSERT INTO schema_versions VALUES (8);
+      `);
+    }
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");

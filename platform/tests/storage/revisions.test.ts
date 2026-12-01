@@ -59,6 +59,31 @@ describe("transactional revision publication", () => {
     });
   });
 
+  it("reuses a creation key for the same request and scopes it to its owner", async () => {
+    const key = randomUUID();
+    const create = () => repository.create("alice", "test-game", "Backup", key);
+    const [first, retry] = await Promise.all([create(), create()]);
+    expect(retry).toEqual(first);
+    for (const [release, name] of [
+      ["test-game", "Different"],
+      ["other", "Backup"],
+    ] as const)
+      await expect(repository.create("alice", release, name, key)).rejects.toMatchObject({
+        code: "conflict",
+      });
+    const other = await repository.create("bob", "test-game", "Backup", key);
+    expect(other.id).not.toBe(first.id);
+    const full = new RevisionRepository(fixture.database, {
+      profiles: 1,
+      bytes: 1024,
+      revisions: 10,
+    });
+    await expect(full.create("alice", "test-game", "Backup", key)).resolves.toEqual(first);
+    await expect(full.create("alice", "test-game", "Backup", randomUUID())).rejects.toMatchObject({
+      code: "quota_exceeded",
+    });
+  });
+
   it("allows exactly one concurrent writer and preserves both revision generations", async () => {
     const profile = await repository.create("alice", "test-game", "Concurrency");
     const results = await Promise.allSettled([

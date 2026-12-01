@@ -28,9 +28,10 @@ async function matches(progress: RuntimeProgress, revision: Revision, releaseId:
 
 /** Retain the same target and immutable capture across retries, including lost responses. */
 export function createProgressRecovery(releaseId: string, name: string, progress: RuntimeProgress) {
+  const creationKey = crypto.randomUUID();
   let target: Profile | null = null;
   return async (): Promise<Profile> => {
-    target ??= await api<Profile>("profiles", { releaseId, name });
+    target ??= await api<Profile>("profiles", { releaseId, name, creationKey });
     let saved: Revision;
     try {
       saved = await publishProgress(target.id, releaseId, null, progress);

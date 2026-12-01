@@ -40,6 +40,15 @@ test("preserves both conflict branches and retries a backup whose success respon
   page,
 }) => {
   const { profile, remote, frame, game } = await conflict(page);
+  let lostCreation = false;
+  await page.route("**/api/profiles", async (route) => {
+    if (route.request().method() === "POST" && !lostCreation) {
+      const result = await route.fetch();
+      expect(result.status()).toBe(201);
+      lostCreation = true;
+      await route.abort("failed");
+    } else await route.continue();
+  });
   let lost = false;
   await page.route("**/api/profiles/*/revisions", async (route) => {
     if (route.request().method() === "POST" && !lost) {
@@ -56,7 +65,12 @@ test("preserves both conflict branches and retries a backup whose success respon
   await recover.click();
   await expect(game.getByRole("alert")).toBeVisible();
   await expect(recover).toBeEnabled();
+  expect(lostCreation).toBe(true);
+  expect(lost).toBe(false);
   expect(frame?.isDetached()).toBe(false);
+  await recover.click();
+  await expect.poll(() => lost).toBe(true);
+  await expect(recover).toBeEnabled();
   await recover.click();
   await expect(page.getByRole("heading", { name: /Local backup/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Start game", exact: true })).toBeVisible();

@@ -60,18 +60,36 @@ export class RevisionRepository {
     this.limits = storageLimitSchema.parse(limits);
   }
 
-  async create(owner: string, releaseId: string, name: string): Promise<Profile> {
+  async create(
+    owner: string,
+    releaseId: string,
+    name: string,
+    creationKey?: string,
+  ): Promise<Profile> {
     if (!/^[a-z0-9][a-z0-9._-]{0,95}$/.test(releaseId) || !name.trim() || name.length > 80) {
       throw new Error("Invalid profile");
     }
     return this.transaction(owner, async (client) => {
+      if (creationKey) {
+        // The owner's transaction lock serializes retries even at the profile limit.
+        const existing = await client.query<Profile>(
+          `SELECT ${profileColumns} FROM profiles WHERE owner_id=$1 AND creation_key=$2`,
+          [owner, creationKey],
+        );
+        const profile = existing.rows[0];
+        if (profile) {
+          if (profile.releaseId !== releaseId || profile.name !== name.trim())
+            throw new ProgressError("conflict");
+          return profile;
+        }
+      }
       const { account } = await quotaSettings(client, this.limits, this.siteLimits);
       if ((await storageUsage(client, owner)).profiles >= account.profiles)
         throw new ProgressError("quota_exceeded");
       const result = await client.query<Profile>(
-        `INSERT INTO profiles(id, owner_id, release_id, name) VALUES ($1, $2, $3, $4)
+        `INSERT INTO profiles(id, owner_id, release_id, name, creation_key) VALUES ($1, $2, $3, $4, $5)
        RETURNING ${profileColumns}`,
-        [randomUUID(), owner, releaseId, name.trim()],
+        [randomUUID(), owner, releaseId, name.trim(), creationKey ?? null],
       );
       return result.rows[0] as Profile;
     });

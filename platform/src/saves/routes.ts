@@ -83,7 +83,7 @@ export async function registerSaves(
   });
   app.get("/api/profiles", async (request) => service.revisions.list(request.ownerId));
   app.get("/api/storage", async (request) => service.revisions.usage(request.ownerId));
-  app.post<{ Body: { releaseId: string; name: string } }>(
+  app.post<{ Body: { releaseId: string; name: string; creationKey?: string } }>(
     "/api/profiles",
     { schema: { body: profileBody } },
     async (request, reply) => {
@@ -100,6 +100,7 @@ export async function registerSaves(
             request.ownerId,
             request.body.releaseId,
             request.body.name,
+            request.body.creationKey,
           ),
         );
     },

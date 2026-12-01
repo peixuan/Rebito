@@ -28,6 +28,7 @@ const syncLayout = () => {
 const query = ref("");
 const system = ref<string | null>(null);
 const profileName = ref("");
+let pendingCreation: { releaseId: string; name: string; creationKey: string } | undefined;
 const busy = ref(true);
 const error = ref<DisplayText>("");
 const systems = systemIds.map((value) => ({ value, label: gameSystems[value].shortLabel }));
@@ -86,10 +87,11 @@ async function createProfile() {
   busy.value = true;
   error.value = "";
   try {
-    const profile = await api<Profile>("profiles", {
-      releaseId,
-      name: draft.trim(),
-    });
+    const name = draft.trim();
+    if (pendingCreation?.releaseId !== releaseId || pendingCreation.name !== name)
+      pendingCreation = { releaseId, name, creationKey: crypto.randomUUID() };
+    const profile = await api<Profile>("profiles", pendingCreation);
+    pendingCreation = undefined;
     profiles.value.push(profile);
     if (selected.value?.id === releaseId && profileName.value === draft) profileName.value = "";
     emit("changed");
