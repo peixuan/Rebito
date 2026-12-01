@@ -1,6 +1,6 @@
 # Platform work status
 
-Updated: 2026-11-30 (Asia/Shanghai).
+Updated: 2026-12-01 (Asia/Shanghai).
 
 ## Installation and accounts
 
@@ -23,6 +23,8 @@ Start with the [review guide](REVIEWING.md), the [player guide](../../platform/P
 or the [development setup](../../platform/README.md). The [follow-up source review](OPEN_SOURCE_REVIEW.md#2026-11-30-follow-up-review-of-public-main)
 records the checked revision and regressions for live edit recovery, launch cancellation,
 DOS configuration, offline cleanup, startup I/O and release admission.
+The [December review](OPEN_SOURCE_REVIEW.md#2026-12-01-platform-review) covers profile creation
+retries, failed emulator launches, disk reservations and durable game removal.
 Use the [original ferry demo](../../platform/examples/ferry/README.md)
 to reproduce gameplay and private save behavior on an empty installation.
 

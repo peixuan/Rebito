@@ -1,5 +1,44 @@
 # Public source readiness review
 
+## 2026-12-01 platform review
+
+The review started at public main `ee1253c`. The four fixes end at `957902b`.
+Six browser, server and operator entry points reach all 269 implementation modules
+in `platform/client` and `platform/src`, including type-only imports.
+Manual review followed account and administrator checks, runtime downloads, editor
+writes, revision conflicts, storage cleanup, deployment admission and rollback.
+
+| Condition | Verified behavior |
+| --- | --- |
+| The server creates a profile but its response is lost. | Retrying returns the same profile. The [DOS conflict test](../../platform/tests/e2e/dos-conflict.spec.ts) also drops the backup upload response and verifies the saved bytes of both the original and recovery profiles. |
+| The emulator loader misses its startup deadline. | The [startup test](../../platform/tests/e2e/player-startup.spec.ts) checks that the frame is removed and starts the same DOS profile again. |
+| A save contains bytes already present in the store. | The [blob tests](../../platform/tests/storage/blobs.test.ts) check integrity, reserve only the additional bytes and still reject saves below the disk reserve. |
+| Directory synchronization fails after unlinking an empty save. | The [game deletion test](../../platform/tests/library/reclamation.test.ts) keeps the pending job through two failed attempts and clears it after synchronization succeeds. |
+
+Windows with Node.js 26 and Linux with Node.js 24 each passed the format and
+type checks, 1,012 application tests and a production build using disposable
+PostgreSQL. All 113 Chromium end-to-end tests passed on Windows, including
+emulator controls, editors, saves and account isolation. Seven focused Chromium
+tests on Linux exercised session-gated downloads, profile creation, conflict
+recovery and emulator startup. Both runs kept the browser sandbox enabled.
+
+In a separate Docker upgrade from the public base, profile IDs, revision heads
+and downloaded bytes survived migration from schema 7 to 8 and a subsequent
+restart. A Linux rollback drill
+restored both database and file volumes after an injected deployment failure.
+Five test accounts published three successive 1 MiB saves each under concurrent load.
+All 15 writes succeeded on the first attempt. Each owner retrieved the original
+bytes and another account was denied every download.
+
+The 39 tracked Markdown files passed the repository's offline link check. GitHub's
+published SHA-256 digests for all three README screenshots matched the
+[screenshot inventory](../screenshots/README.md). The application and installed
+production dependency audits both returned zero findings for this review.
+
+These checks used original test fixtures and disposable accounts.
+The [runtime distribution review](RUNTIME_SOURCE_REVIEW.md) tracks the separate
+permission question for assembled emulator cores.
+
 ## 2026-11-30 follow-up review of public main
 
 The starting point was public `main` at `3f26d4c06de43c7c988a41eca951b34766059a76`.
