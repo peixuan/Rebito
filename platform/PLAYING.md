@@ -49,6 +49,8 @@ does not automatically load a slot.
   it copies your resume point.
   You can load, overwrite, rename or delete a custom save. A copy initially
   shares the original data and survives overwriting the original slot.
+- Importing a console save asks before replacing an existing resume point. To keep
+  that point, cancel and use **Save as…** first. Saves in slots remain available.
 - Stopping or synchronizing a console updates its separate resume point.
   **Start game** continues from that point. Earlier saves created before slots
   were introduced remain in **Revision history** under their existing policy.

@@ -85,11 +85,19 @@ async function publishEdit(revisionId: string, batch: EditorBatch, syncFiles: st
 }
 async function upload() {
   if (!files.value.length || busy.value || cloudEditLocked.value) return;
+  const consoleGame = props.game.system !== "dos";
+  const baseRevision = head.value;
+  if (consoleGame && baseRevision && !window.confirm(t("saves.replaceResume"))) return;
   await perform(async () => {
     const body = new FormData();
     body.append(
       "metadata",
-      JSON.stringify({ kind: "game-save", releaseId: props.game.id, baseRevision: head.value }),
+      JSON.stringify({
+        kind: "game-save",
+        releaseId: props.game.id,
+        baseRevision,
+        slot: consoleGame ? null : undefined,
+      }),
     );
     for (const file of files.value) body.append("file", file, file.name);
     await uploadProgress(props.profile.id, body);

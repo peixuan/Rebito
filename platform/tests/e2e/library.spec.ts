@@ -49,12 +49,28 @@ test("creates personal progress, imports bytes, restores history and isolates ac
     mimeType: "application/octet-stream",
     buffer: Buffer.from([4, 5, 6]),
   });
+  const link = page.getByRole("link", { name: "save.srm" });
+  const old = await link.getAttribute("href");
+  if (!old) throw new Error("Missing first import");
+  page.once("dialog", (dialog) => dialog.dismiss());
   await page.getByRole("button", { name: "Upload save" }).click();
-  await expect(page.getByRole("link", { name: "save.srm" })).toHaveCount(2);
-  await page.getByRole("button", { name: "Restore this revision" }).click();
-  await expect(page.getByRole("status")).toContainText("Restored");
-  await expect(page.getByRole("meter", { name: "Save storage" })).toHaveAttribute("value", "9");
-  await expect(page.getByRole("meter", { name: "Revision history" })).toHaveAttribute("value", "3");
+  await expect(link).toHaveAttribute("href", old);
+  await page.getByRole("button", { name: "Save as…" }).click();
+  await page.getByRole("textbox", { name: "Save name" }).fill("Original import");
+  await page.getByRole("button", { name: "Save name" }).click();
+  await expect(page.getByRole("combobox", { name: "Save slot" })).toHaveValue("11");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Upload save" }).click();
+  await expect(link).not.toHaveAttribute("href", old);
+  const replaced = await link.getAttribute("href");
+  if (!replaced) throw new Error("Missing second import");
+  expect(await (await page.request.get(replaced)).body()).toEqual(Buffer.from([4, 5, 6]));
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Load slot" }).click();
+  await expect(page.getByRole("status")).toContainText("ready to play");
+  expect((await page.request.get(replaced)).status()).toBe(404);
+  await expect(page.getByRole("meter", { name: "Save storage" })).toHaveAttribute("value", "6");
+  await expect(page.getByRole("meter", { name: "Revision history" })).toHaveAttribute("value", "2");
   const path = await page.getByRole("link", { name: "save.srm" }).first().getAttribute("href");
   if (!path) throw new Error("Expected a private revision download");
   expect(await (await page.request.get(path)).body()).toEqual(Buffer.from([0, 255, 1]));
@@ -62,7 +78,10 @@ test("creates personal progress, imports bytes, restores history and isolates ac
   await page.reload();
   await selectLibraryGame(page, "Test game");
   await page.getByRole("button", { name: "Open profile" }).click();
-  await expect(page.getByRole("link", { name: "save.srm" })).toHaveCount(3);
+  await expect(page.getByRole("link", { name: "save.srm" })).toHaveCount(1);
+  await expect(
+    page.getByRole("combobox", { name: "Save slot" }).locator("option[value='11']"),
+  ).toHaveText("Original import");
 
   const second = await browser.newContext({
     baseURL: new URL(page.url()).origin,
