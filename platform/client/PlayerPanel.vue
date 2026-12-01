@@ -170,7 +170,11 @@ async function boot() {
       clearTimeout(timer);
     }
   } catch (cause) {
-    if (ticket === generation) error.value = runtimeErrorText(cause);
+    if (ticket === generation) {
+      error.value = runtimeErrorText(cause);
+      // The frame owns the workers and audio even before start returns a handle.
+      if (!handle) active.value = false;
+    }
   } finally {
     if (ticket === generation) {
       launchRequest = null;
