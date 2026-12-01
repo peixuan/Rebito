@@ -3,9 +3,16 @@ import { lstat, open, realpath, type unlink } from "node:fs/promises";
 import { isAbsolute, join, relative, sep } from "node:path";
 import { assertArtifactName } from "../domain/artifacts.ts";
 
-export async function syncDirectory(directory: string): Promise<void> {
+export async function syncDirectory(
+  directory: string,
+  options?: { ifPresent: boolean },
+): Promise<void> {
   if (process.platform === "win32") return;
-  const handle = await open(directory, "r");
+  const handle = await open(directory, "r").catch((error: NodeJS.ErrnoException) => {
+    if (options?.ifPresent && error.code === "ENOENT") return undefined;
+    throw error;
+  });
+  if (!handle) return;
   try {
     await handle.sync();
   } finally {

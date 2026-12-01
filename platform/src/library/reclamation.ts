@@ -26,22 +26,20 @@ export async function reclaimDeletion(
       await writeCatalog(libraryDirectory, catalog);
     }
     let reclaimedBytes = await removeOwnedFile(libraryDirectory, coverName(job.release_id), remove);
-    if (reclaimedBytes) await syncDirectory(join(libraryDirectory, "covers"));
+    // An earlier attempt may have unlinked a file without syncing its directory.
+    await syncDirectory(join(libraryDirectory, "covers"), { ifPresent: true });
     if (!catalog.games.some((entry) => entry.file === job.entry.file)) {
       reclaimedBytes += await removeOwnedFile(libraryDirectory, job.entry.file, remove);
       await syncDirectory(libraryDirectory);
     }
     const retained = await referencedBlobs(database);
     const root = join(directory, "blobs");
-    let removedBlob = false;
     for (const { sha256 } of job.candidates) {
       if (!/^[a-f0-9]{64}$/.test(sha256)) throw new Error("Invalid cleanup digest");
       if (retained.has(sha256)) continue;
-      const size = await removeOwnedFile(root, sha256, remove);
-      reclaimedBytes += size;
-      removedBlob ||= size > 0;
+      reclaimedBytes += await removeOwnedFile(root, sha256, remove);
     }
-    if (removedBlob) await syncDirectory(root);
+    if (job.candidates.length) await syncDirectory(root, { ifPresent: true });
     await database.query("DELETE FROM game_deletions WHERE release_id=$1", [job.release_id]);
     return { status: "deleted" as const, reclaimedBytes, ...job.preview };
   });

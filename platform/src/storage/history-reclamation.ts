@@ -33,12 +33,8 @@ export async function reclaimHistory(
     if (!/^[a-f0-9]{64}$/.test(sha256)) throw new Error("Invalid cleanup digest");
     if (!referenced.has(sha256)) {
       reclaimedBytes += await removeOwnedFile(root, sha256, remove);
-      try {
-        await syncDirectory(root);
-      } catch (error) {
-        // A failed first upload may never have created the blob directory.
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-      }
+      // A failed first upload may never have created the blob directory.
+      await syncDirectory(root, { ifPresent: true });
     }
     await database.query("DELETE FROM history_cleanup WHERE sha256=$1", [sha256]);
   }

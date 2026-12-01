@@ -2,7 +2,7 @@ import { randomBytes } from "node:crypto";
 import { lstat, mkdtemp, readFile, rm, unlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, beforeAll, expect, it } from "vitest";
+import { afterAll, beforeAll, expect, it, vi } from "vitest";
 import { createAuth } from "../../src/identity/auth.ts";
 import {
   beginDeletion,
@@ -15,6 +15,7 @@ import { SaveService } from "../../src/saves/service.ts";
 import { loadConfig } from "../../src/server/config.ts";
 import { createPlatform } from "../../src/server/platform.ts";
 import { LocalBlobStore } from "../../src/storage/blobs.ts";
+import * as storageFiles from "../../src/storage/files.ts";
 import { RevisionRepository } from "../../src/storage/revisions.ts";
 import { testDatabase } from "../database.ts";
 import { seedLibrary } from "./fixture.ts";
@@ -154,4 +155,50 @@ it("rechecks references when a failed cleanup candidate is reused by another gam
     game.bytes.length,
   );
   expect(await service.file(owner, kept.id, file.name)).toEqual(Buffer.from(file.bytes));
+});
+
+it("retains deletion intent until an unlinked empty blob is durable, including on retry", async () => {
+  await seedLibrary(directory);
+  const profile = await service.revisions.create(owner, game.id, "Empty save");
+  const revision = await service.publish(
+    owner,
+    profile.id,
+    null,
+    { kind: "game-save", releaseId: game.id },
+    [{ name: "empty.sav", bytes: new Uint8Array() }],
+    "game",
+  );
+  const job = await withCatalog(join(directory, "library"), async (catalog) => {
+    const entry = catalog.games[0];
+    if (!entry) throw new Error("Missing fixture");
+    const { preview } = await deletionImpact(fixture.database, catalog, entry);
+    return beginDeletion(fixture.database, catalog, entry, {
+      token: preview.token,
+      title: entry.title,
+      deleteSaves: true,
+    });
+  });
+  const root = join(directory, "blobs");
+  const flush = storageFiles.syncDirectory;
+  const sync = vi
+    .spyOn(storageFiles, "syncDirectory")
+    .mockImplementation(async (dir, ...options) => {
+      if (dir === root) throw new Error("directory sync failed");
+      return flush(dir, ...options);
+    });
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await expect(reclaimDeletion(fixture.database, directory, job)).rejects.toThrow(
+        "directory sync failed",
+      );
+      await expect(
+        lstat(join(root, revision.manifest.artifacts[0]?.sha256 ?? "missing")),
+      ).rejects.toMatchObject({ code: "ENOENT" });
+      expect(await pendingDeletions(fixture.database)).toHaveLength(1);
+    }
+  } finally {
+    sync.mockRestore();
+  }
+  await reclaimDeletion(fixture.database, directory, job);
+  expect(await pendingDeletions(fixture.database)).toEqual([]);
 });
