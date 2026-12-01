@@ -104,6 +104,22 @@ export async function migrateStorage(database: Pool): Promise<void> {
         INSERT INTO schema_versions VALUES (8);
       `);
     }
+    const slots = await client.query("SELECT version FROM schema_versions WHERE version = 9");
+    if (!slots.rowCount) {
+      await client.query(`
+        ALTER TABLE revisions ADD COLUMN slot_managed boolean NOT NULL DEFAULT false;
+        CREATE TABLE console_slots (
+          profile_id uuid NOT NULL, number smallint NOT NULL CHECK (number BETWEEN 1 AND 15),
+          revision_id uuid NOT NULL, name varchar(60), token uuid NOT NULL,
+          PRIMARY KEY (profile_id, number),
+          FOREIGN KEY (profile_id, revision_id) REFERENCES revisions(profile_id,id) ON DELETE CASCADE,
+          CHECK ((number <= 10 AND name IS NULL) OR
+            (number > 10 AND name IS NOT NULL AND length(trim(name)) > 0))
+        );
+        CREATE INDEX console_slots_revision ON console_slots(revision_id);
+        INSERT INTO schema_versions VALUES (9);
+      `);
+    }
     await client.query("COMMIT");
   } catch (error) {
     await client.query("ROLLBACK");

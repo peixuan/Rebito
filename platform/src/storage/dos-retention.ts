@@ -5,7 +5,11 @@ export const dosReleasePattern = "^dos-[a-f0-9]{64}$";
 
 /** Called in the same transaction as publication, after moving the head.
  * The exclusive cleanup worker checks shared blob references before unlinking. */
-export async function retireDosHead(database: Pick<Pool, "query">, owner: string, id: string) {
+export async function retireRevision(database: Pick<Pool, "query">, owner: string, id: string) {
+  await database.query(
+    "UPDATE revisions SET parent_id=(SELECT parent_id FROM revisions WHERE id=$1) WHERE parent_id=$1",
+    [id],
+  );
   await database.query(
     `INSERT INTO history_cleanup(sha256,size,owner_id)
     SELECT DISTINCT file->>'sha256',(file->>'size')::bigint,$2 FROM revisions,

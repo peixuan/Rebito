@@ -5,7 +5,15 @@ import {
   assertProgressManifest,
   type ProgressManifest,
 } from "../domain/artifacts.ts";
-import { dosReleasePattern, retireDosHead } from "./dos-retention.ts";
+import {
+  type CustomSlotEdit,
+  isConsoleRelease,
+  numberedSlots,
+  type SlotPublication,
+  type SlotTarget,
+} from "../domain/console-slots.ts";
+import { checkSlot, disposable, editCustomSlot, readSlots, writeSlot } from "./console-slots.ts";
+import { dosReleasePattern, retireRevision } from "./dos-retention.ts";
 import { type StorageLimits, storageLimitSchema, storageUsage } from "./limits.ts";
 import { quotaSettings } from "./quota-settings.ts";
 import { defaultSiteLimits, type SiteSaveLimits, siteUsage } from "./site-quota.ts";
@@ -26,12 +34,14 @@ export interface Revision {
   readonly manifest: ProgressManifest;
   readonly createdAt: Date;
   readonly protected: boolean;
+  readonly slotManaged?: boolean;
 }
 
 export class ProgressError extends Error {
   readonly code:
     | "not_found"
     | "conflict"
+    | "slot_changed"
     | "release_mismatch"
     | "quota_exceeded"
     | "site_quota_exceeded";
@@ -43,7 +53,7 @@ export class ProgressError extends Error {
 
 const profileColumns = 'id, release_id AS "releaseId", name, head_id AS "headId"';
 const revisionColumns = `r.id, r.profile_id AS "profileId", r.parent_id AS "parentId",
-  r.source, r.manifest, r.created_at AS "createdAt", r.protected`;
+  r.source, r.manifest, r.created_at AS "createdAt", r.protected, r.slot_managed AS "slotManaged"`;
 
 /** The caller supplies a server-authenticated owner, never a submitted user identifier. */
 export class RevisionRepository {
@@ -95,6 +105,14 @@ export class RevisionRepository {
     });
   }
 
+  slots(owner: string, profileId: string) {
+    return readSlots(this.database, owner, profileId);
+  }
+
+  editSlot(owner: string, profileId: string, target: SlotTarget, edit: CustomSlotEdit) {
+    return this.transaction(owner, (db) => editCustomSlot(db, owner, profileId, target, edit));
+  }
+
   async usage(owner: string) {
     const { account } = await quotaSettings(this.database, this.limits, this.siteLimits);
     return { used: await storageUsage(this.database, owner), limits: account };
@@ -105,6 +123,7 @@ export class RevisionRepository {
     profileId: string,
     base: string | null,
     manifest: ProgressManifest,
+    slots?: SlotPublication,
   ) {
     await this.transaction(owner, async (client) => {
       const { site, bytes, count } = await this.checkPublication(
@@ -113,6 +132,7 @@ export class RevisionRepository {
         profileId,
         base,
         manifest,
+        slots,
       );
       const used = await siteUsage(client);
       if (used.bytes + bytes > site.bytes || used.revisions + count > site.revisions)
@@ -127,12 +147,13 @@ export class RevisionRepository {
     profileId: string,
     base: string | null,
     manifest: ProgressManifest,
+    slots?: SlotPublication,
   ) {
     const { account, site } = await quotaSettings(database, this.limits, this.siteLimits);
     const {
       rows: [profile],
     } = await database.query(
-      `SELECT p.release_id, p.head_id, r.parent_id,
+      `SELECT p.release_id, p.head_id, r.slot_managed,
         CASE WHEN p.head_id IS NOT NULL AND NOT r.protected AND p.release_id ~ $3
           THEN revision_bytes(r.manifest) END AS credit
        FROM profiles p LEFT JOIN revisions r ON r.id=p.head_id
@@ -142,17 +163,37 @@ export class RevisionRepository {
     if (!profile) throw new ProgressError("not_found");
     if (profile.head_id !== base) throw new ProgressError("conflict");
     if (profile.release_id !== manifest.releaseId) throw new ProgressError("release_mismatch");
-    const replaced =
-      profile.credit === null
-        ? undefined
-        : { bytes: Number(profile.credit), parentId: profile.parent_id };
+    const slot = slots?.write;
+    const managed = slots !== undefined || Boolean(profile.slot_managed);
+    if (managed && !isConsoleRelease(profile.release_id))
+      throw new ProgressError("release_mismatch");
+    if (
+      slots?.restore &&
+      (await checkSlot(database, profileId, slots.restore)) !== slots.restore.revisionId
+    )
+      throw new ProgressError("slot_changed");
+    const previous = slot ? await checkSlot(database, profileId, slot) : undefined;
+    if (slot) {
+      const creatingCustom = slot.number > numberedSlots && !previous;
+      if (
+        creatingCustom !== (slot.name !== undefined) ||
+        (slot.name !== undefined && (!slot.name.trim() || slot.name.length > 60))
+      )
+        throw new ProgressError("release_mismatch");
+    }
+    const replaced = managed
+      ? await disposable(database, profileId, [base, previous], slot?.number)
+      : base && profile.credit !== null
+        ? [{ id: base, bytes: profile.credit }]
+        : [];
     const bytes =
-      manifest.artifacts.reduce((sum, file) => sum + file.size, 0) - (replaced?.bytes ?? 0);
-    const count = replaced ? 0 : 1;
+      manifest.artifacts.reduce((sum, file) => sum + file.size, 0) -
+      replaced.reduce((sum, row) => sum + Number(row.bytes), 0);
+    const count = 1 - replaced.length;
     const used = await storageUsage(database, owner);
     if (used.revisions + count > account.revisions || used.bytes + bytes > account.bytes)
       throw new ProgressError("quota_exceeded");
-    return { site, bytes, count, replaced };
+    return { site, bytes, count, replaced, managed };
   }
 
   /** Record candidates before disk I/O. Exclusive cleanup waits for live writers. */
@@ -220,7 +261,8 @@ export class RevisionRepository {
       );
       const revision = result.rows[0];
       if (!revision) throw new ProgressError("not_found");
-      if (revision.protected !== expected) throw new ProgressError("conflict");
+      if (revision.slotManaged || revision.protected !== expected)
+        throw new ProgressError("conflict");
       await client.query("UPDATE revisions SET protected=$1 WHERE id=$2", [
         protectedPoint,
         revisionId,
@@ -237,31 +279,29 @@ export class RevisionRepository {
     manifest: ProgressManifest,
     source: RevisionSource,
     backup = false,
+    slots?: SlotPublication,
   ): Promise<Revision> {
     assertProgressManifest(manifest);
     return this.transaction(owner, async (client) => {
-      const { site, replaced } = await this.checkPublication(
+      const { site, replaced, managed } = await this.checkPublication(
         client,
         owner,
         profileId,
         base,
         manifest,
+        slots,
       );
+      const slot = slots?.write;
+      if (managed && backup) throw new ProgressError("release_mismatch");
       const id = randomUUID();
       const result = await client.query<Revision>(
-        `INSERT INTO revisions AS r(id, profile_id, parent_id, source, manifest, protected)
-         VALUES ($1, $2, $3, $4, $5, $6) RETURNING ${revisionColumns}`,
-        [
-          id,
-          profileId,
-          replaced ? replaced.parentId : base,
-          source,
-          JSON.stringify(manifest),
-          backup,
-        ],
+        `INSERT INTO revisions AS r(id, profile_id, parent_id, source, manifest, protected, slot_managed)
+         VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING ${revisionColumns}`,
+        [id, profileId, base, source, JSON.stringify(manifest), backup, managed],
       );
       await client.query("UPDATE profiles SET head_id=$1 WHERE id=$2", [id, profileId]);
-      if (replaced && base) await retireDosHead(client, owner, base);
+      if (slot) await writeSlot(client, profileId, slot.number, id, slot.name?.trim() ?? null);
+      for (const row of replaced) await retireRevision(client, owner, row.id);
       const used = await siteUsage(client);
       if (used.bytes > site.bytes || used.revisions > site.revisions)
         throw new ProgressError("site_quota_exceeded");

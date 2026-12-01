@@ -4,6 +4,7 @@ import {
   assertProgressManifest,
   type ProgressManifest,
 } from "../domain/artifacts.ts";
+import type { SlotPublication, SlotTarget } from "../domain/console-slots.ts";
 import type { LocalBlobStore } from "../storage/blobs.ts";
 import {
   ProgressError,
@@ -34,6 +35,7 @@ export class SaveService {
     files: readonly SaveFile[],
     source: RevisionSource,
     backup = false,
+    slots?: SlotPublication,
   ) {
     const manifest: ProgressManifest = {
       ...metadata,
@@ -44,10 +46,10 @@ export class SaveService {
       })),
     };
     assertProgressManifest(manifest);
-    await this.revisions.assertCapacity(owner, profileId, base, manifest);
+    await this.revisions.assertCapacity(owner, profileId, base, manifest, slots);
     await this.storeFiles(owner, files, manifest.artifacts);
     // The transaction checks the head again: another request may have won meanwhile.
-    return this.revisions.publish(owner, profileId, base, manifest, source, backup);
+    return this.revisions.publish(owner, profileId, base, manifest, source, backup, slots);
   }
 
   /** Publish a whole edit group once, reusing all unchanged immutable blobs. */
@@ -117,10 +119,24 @@ export class SaveService {
     return this.blobs.read(artifact);
   }
 
-  async restore(owner: string, profileId: string, base: string | null, revisionId: string) {
+  async restore(
+    owner: string,
+    profileId: string,
+    base: string | null,
+    revisionId: string,
+    slot?: SlotTarget,
+  ) {
     const revision = await this.revisions.read(owner, revisionId);
     if (revision.profileId !== profileId) throw new ProgressError("not_found");
     for (const artifact of revision.manifest.artifacts) await this.blobs.read(artifact);
-    return this.revisions.publish(owner, profileId, base, revision.manifest, "restore");
+    return this.revisions.publish(
+      owner,
+      profileId,
+      base,
+      revision.manifest,
+      "restore",
+      false,
+      slot ? { restore: { ...slot, revisionId } } : undefined,
+    );
   }
 }

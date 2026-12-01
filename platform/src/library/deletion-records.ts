@@ -43,6 +43,10 @@ export async function deletionImpact(
     WHERE p.release_id=$1 ORDER BY r.id`,
     [id],
   );
+  const slots = await database.query(
+    "SELECT s.token FROM console_slots s JOIN profiles p ON p.id=s.profile_id WHERE p.release_id=$1 ORDER BY p.id,s.number",
+    [id],
+  );
   const candidates = new Map<string, number>();
   let saveBytes = 0;
   for (const { manifest } of revisions.rows) {
@@ -79,6 +83,7 @@ export async function deletionImpact(
         entry,
         cover: cover?.version,
         profiles: profiles.rows,
+        slots: slots.rows,
         revisions: revisions.rows.map((row) => row.id),
         preview,
       }),
@@ -114,7 +119,7 @@ export async function beginDeletion(
   const client = await database.connect();
   try {
     await client.query("BEGIN");
-    await client.query("LOCK TABLE profiles, revisions IN SHARE ROW EXCLUSIVE MODE");
+    await client.query("LOCK TABLE profiles, revisions, console_slots IN SHARE ROW EXCLUSIVE MODE");
     const { preview, candidates } = await deletionImpact(client, catalog, entry, cover);
     if (confirmation.token !== preview.token)
       throw new LibraryError(message("library.deletionConflict"), 409);

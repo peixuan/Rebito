@@ -57,6 +57,7 @@ export class HistoryMaintenance {
             `SELECT DISTINCT p.owner_id FROM profiles p
              JOIN revisions r ON r.profile_id=p.id
              WHERE NOT r.protected AND r.id IS DISTINCT FROM p.head_id
+             AND NOT EXISTS (SELECT 1 FROM console_slots s WHERE s.revision_id=r.id)
              ORDER BY p.owner_id`,
           );
           for (const { owner_id } of owners.rows) {

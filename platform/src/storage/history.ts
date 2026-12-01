@@ -37,7 +37,8 @@ export async function historyPlan(
     if (!owned.rowCount) throw new ProgressError("not_found");
   }
   const result = await database.query<StoredHistory>(
-    `SELECT r.id, r.profile_id AS "profileId", r.parent_id AS "parentId", r.protected,
+    `SELECT r.id, r.profile_id AS "profileId", r.parent_id AS "parentId",
+      (r.protected OR EXISTS (SELECT 1 FROM console_slots s WHERE s.revision_id=r.id)) AS protected,
       r.created_at AS "createdAt", r.manifest, r.id=p.head_id AS current, p.release_id ~ $2 AS dos
      FROM revisions r JOIN profiles p ON p.id=r.profile_id WHERE p.owner_id=$1 ORDER BY r.id`,
     [owner, dosReleasePattern],

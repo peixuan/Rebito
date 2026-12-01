@@ -14,12 +14,16 @@ export async function profileDeletionImpact(db: Pick<Pool, "query">, owner: stri
     "SELECT id, protected FROM revisions WHERE profile_id=$1 ORDER BY id",
     [id],
   );
+  const slots = await db.query(
+    "SELECT token FROM console_slots WHERE profile_id=$1 ORDER BY number",
+    [id],
+  );
   return {
     name: row.name,
     revisions: revisions.rows.length,
     protectedRevisions: revisions.rows.filter((entry) => entry.protected).length,
     token: createHash("sha256")
-      .update(JSON.stringify([owner, id, row, revisions.rows]))
+      .update(JSON.stringify([owner, id, row, revisions.rows, slots.rows]))
       .digest("hex"),
   };
 }

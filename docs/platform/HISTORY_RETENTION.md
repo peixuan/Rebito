@@ -21,7 +21,12 @@ saves. Configure them with `MAX_TOTAL_SAVE_BYTES` and `MAX_TOTAL_REVISIONS`.
   game's files together. **Back up this cloud save** preserves an already synced
   revision without copying files. Both survive future saves until explicitly
   released. Backups count toward the same quotas.
-- Console history keeps ten recent points per profile, one per day for seven
+- Each console profile has ten numbered and five named slots. Assignments
+  reference complete revisions and survive retention. Replacing a slot or a
+  working head retires only slot-managed revisions with no surviving reference.
+  Custom copies share the same revision until a slot is overwritten. A restore
+  publishes a fresh head so another device cannot reuse an obsolete base ID.
+- Legacy console history keeps ten recent points per profile, one per day for seven
   days and one per week for four weeks. These sets overlap; they are not additive
   guarantees. Daily/weekly buckets are elapsed UTC durations, independent of locale.
 - Above 80% of either account budget, discard older ordinary history first, retaining
@@ -42,7 +47,7 @@ do not change. Do not rebase a stale runtime or edit during this compaction.
 
 For an explicit whole-profile removal, the owner reviews the count of all revisions
 and protected points. A confirmation binds the profile, owner, name, head, revision
-IDs and protection flags. An empty profile can be removed without opening a game.
+IDs, slot assignment tokens and protection flags. An empty profile can be removed without opening a game.
 
 Record candidate blob hashes before writing save files and with metadata deletion.
 Successful publication clears its candidates in the same transaction as the head.

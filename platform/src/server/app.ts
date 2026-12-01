@@ -54,6 +54,7 @@ export function createApp(logStream?: { write(message: string): void }) {
       const status = {
         not_found: 404,
         conflict: 409,
+        slot_changed: 409,
         release_mismatch: 400,
         quota_exceeded: 507,
         site_quota_exceeded: 507,
