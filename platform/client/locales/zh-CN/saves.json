@@ -10,6 +10,7 @@
   "saves.dosImportHelp": "导入游戏自身的存档文件。如果想保留当前存档，请在导入前备份。",
   "saves.consoleImportHelp": "将游戏原生存档（通常是 .sav 或 .srm）导入续玩进度。读取即时快照请使用「读取存档」。",
   "saves.replaceResume": "用导入的文件替换当前续玩进度吗？存档槽中的内容会保留。如需保留尚未存入槽中的进度，请取消并先使用「另存为」。",
+  "saves.restoreHistory": "用 {date} 的历史版本替换续玩进度吗？如需保留当前续玩进度，请取消并先使用「另存为」。",
   "saves.files": "存档文件",
   "saves.upload": "上传存档",
   "saves.history": "历史版本",

@@ -137,6 +137,17 @@ test("publishes a console snapshot and resumes it through the same-page workspac
     (s: { number: number }) => s.number === 11,
   );
   expect(unchanged.revisionId).toBe(named.revisionId);
+  // A deleted selection must never silently retarget a repeated save to slot 1.
+  const deleted = await page.request.post(url, {
+    headers: { origin: "http://localhost:4317" },
+    data: { target: { number: 11, expectedToken: unchanged.token }, edit: { action: "delete" } },
+  });
+  expect(deleted.status()).toBe(200);
+  await save.click();
+  await expect(select.locator("option:checked")).toHaveText("Choose a save slot");
+  await expect(save).toBeDisabled();
+  await select.selectOption("7");
+  await expect(save).toBeEnabled();
   await page.getByRole("button", { name: "Stop game" }).click();
   expect(errors).toEqual([]);
 });

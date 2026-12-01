@@ -22,45 +22,58 @@ const props = defineProps<{
   edit: (target: SlotTarget, edit: CustomSlotEdit) => Promise<boolean>;
 }>();
 const emit = defineEmits<{ restore: [slot: ConsoleSlot] }>();
-const number = ref(1);
+const number = ref<number | null>(1);
 const selected = computed(() => props.slots?.find((slot) => slot.number === number.value));
 const named = computed(() => props.slots?.filter((slot) => slot.number > numberedSlots) ?? []);
 const lock = computed(() => props.disabled || !props.slots);
 const dialog = ref<{
   mode: "copy" | "rename";
   target: SlotTarget;
-  revisionId: string | null;
+  selectedId: string | null;
+  resumeId: string | null;
 } | null>(null);
-const live = ref(false);
+const source = ref<"selected" | "resume" | "live">("selected");
+const sources = computed(() => {
+  const draft = dialog.value;
+  if (draft?.mode !== "copy") return [];
+  const choices: ("selected" | "resume" | "live")[] = [];
+  if (draft.selectedId) choices.push("selected");
+  if (draft.resumeId && draft.resumeId !== draft.selectedId) choices.push("resume");
+  if (props.ready) choices.push("live");
+  return choices;
+});
 watch(
   () => props.slots,
   () => {
-    if (number.value > numberedSlots && !selected.value) number.value = 1;
+    if (number.value !== null && number.value > numberedSlots && !selected.value)
+      number.value = null;
   },
 );
 const name = ref("");
 const label = (n: number) => t("slots.number", { number: n });
 function save() {
-  if (!lock.value && props.ready)
+  if (!lock.value && props.ready && number.value !== null)
     void props.capture({ number: number.value, expectedToken: selected.value?.token ?? null });
 }
 function begin(mode: "copy" | "rename") {
-  const source = selected.value;
-  if (lock.value || (mode === "rename" && !source?.name)) return;
+  const slot = selected.value;
+  if (lock.value || (mode === "rename" && !slot?.name)) return;
   const dest =
     mode === "rename"
-      ? source?.number
+      ? slot?.number
       : Array.from({ length: customSlots }, (_, i) => numberedSlots + i + 1).find(
           (n) => !named.value.some((slot) => slot.number === n),
         );
   if (!dest) return;
-  name.value = mode === "rename" ? (source?.name ?? "") : "";
-  live.value = props.ready && !source;
+  name.value = mode === "rename" ? (slot?.name ?? "") : "";
+  const selectedId = slot?.revisionId ?? null;
   dialog.value = {
     mode,
-    revisionId: source?.revisionId ?? props.head,
-    target: { number: dest, expectedToken: mode === "rename" ? (source?.token ?? null) : null },
+    selectedId,
+    resumeId: props.head,
+    target: { number: dest, expectedToken: mode === "rename" ? (slot?.token ?? null) : null },
   };
+  source.value = selectedId ? "selected" : props.ready ? "live" : "resume";
 }
 async function submit() {
   const draft = dialog.value;
@@ -69,13 +82,16 @@ async function submit() {
   let saved = false;
   if (draft.mode === "rename")
     saved = await props.edit(draft.target, { action: "rename", name: title });
-  else if (live.value) saved = await props.capture({ ...draft.target, name: title });
-  else if (draft.revisionId)
-    saved = await props.edit(draft.target, {
-      action: "copy",
-      revisionId: draft.revisionId,
-      name: title,
-    });
+  else if (source.value === "live") saved = await props.capture({ ...draft.target, name: title });
+  else {
+    const revisionId = source.value === "resume" ? draft.resumeId : draft.selectedId;
+    if (revisionId)
+      saved = await props.edit(draft.target, {
+        action: "copy",
+        revisionId,
+        name: title,
+      });
+  }
   if (saved) number.value = draft.target.number;
   dialog.value = null;
 }
@@ -93,6 +109,7 @@ async function remove() {
     <label
       >{{ t("slots.label") }}
       <select v-model.number="number" :aria-label="t('slots.label')" :disabled="lock">
+        <option v-if="number === null" :value="null" disabled>{{ t("slots.choose") }}</option>
         <optgroup :label="t('slots.numbered')">
           <option v-for="n in numberedSlots" :key="n" :value="n">
             {{ label(n) }} ·
@@ -110,7 +127,7 @@ async function remove() {
       v-if="active"
       :label="t('player.save')"
       size="small"
-      :disabled="lock || !ready"
+      :disabled="lock || !ready || number === null"
       @click="save"
     />
     <Button
@@ -158,11 +175,20 @@ async function remove() {
     @update:visible="dialog = null"
   >
     <form class="toolbar" @submit.prevent="submit">
-      <label v-if="dialog?.mode === 'copy' && ready && dialog.revisionId">
+      <label v-if="sources.length > 1">
         {{ t("slots.source") }}
-        <select v-model="live" :disabled="lock">
-          <option :value="false">{{ t(selected ? "slots.selection" : "slots.resume") }}</option>
-          <option :value="true">{{ t("slots.live") }}</option>
+        <select v-model="source" :disabled="lock">
+          <option v-for="choice in sources" :key="choice" :value="choice">
+            {{
+              t(
+                choice === "selected"
+                  ? "slots.selection"
+                  : choice === "resume"
+                    ? "slots.resume"
+                    : "slots.live",
+              )
+            }}
+          </option>
         </select>
       </label>
       <label

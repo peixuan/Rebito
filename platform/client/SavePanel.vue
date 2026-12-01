@@ -9,7 +9,7 @@ import { type DisplayText, message } from "../src/shared/messages.ts";
 import type { Profile, Revision } from "../src/storage/revisions.ts";
 import { api, errorText } from "./api.ts";
 import HistoryPanel from "./HistoryPanel.vue";
-import { t, translate } from "./i18n.ts";
+import { formatDate, t, translate } from "./i18n.ts";
 import PlayerPanel from "./PlayerPanel.vue";
 import { runtimeIdentity } from "./runtime/identity.ts";
 import { uploadProgress } from "./runtime/progress-sync.ts";
@@ -110,6 +110,12 @@ async function upload() {
 }
 async function restore(revision: Revision) {
   if (busy.value || cloudEditLocked.value) return;
+  if (
+    props.game.system !== "dos" &&
+    head.value &&
+    !window.confirm(t("saves.restoreHistory", { date: formatDate(revision.createdAt) }))
+  )
+    return;
   await perform(async () => {
     await api(`profiles/${props.profile.id}/restore`, {
       baseRevision: head.value,

@@ -10,6 +10,7 @@
   "saves.dosImportHelp": "Import the game's native save files. To keep the current save, back it up before importing.",
   "saves.consoleImportHelp": "Import one native save, usually .sav or .srm, into your resume point. Use Load slot for a saved snapshot.",
   "saves.replaceResume": "Replace the current resume point with the imported file? Your slots will be kept. To keep an unslotted point, cancel and use Save as… first.",
+  "saves.restoreHistory": "Replace your resume point with the revision from {date}? To keep the resume point, cancel and use Save as… first.",
   "saves.files": "Save files",
   "saves.upload": "Upload save",
   "saves.history": "Revision history",

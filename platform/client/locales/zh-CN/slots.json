@@ -1,5 +1,6 @@
 {
   "slots.label": "存档槽",
+  "slots.choose": "请选择存档槽",
   "slots.changed": "这个存档槽已在其他设备上更改。请核对更新后的存档，再决定是否重试。",
   "slots.source": "另存来源",
   "slots.live": "当前游戏画面",
@@ -18,6 +19,6 @@
   "slots.name": "存档名称",
   "slots.confirm": "保存名称",
   "slots.deleteConfirm": "删除这份进度中的「{name}」吗？",
-  "slots.restoreConfirm": "读取「{name}」并替换当前游戏状态吗？上次保存后的操作会丢失。",
+  "slots.restoreConfirm": "读取「{name}」吗？这会替换续玩进度，尚未保存的操作也会丢失。如需保留续玩进度，请取消并先使用「另存为」。",
   "slots.restored": "已恢复所选存档，可以继续游戏。"
 }

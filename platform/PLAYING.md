@@ -45,8 +45,8 @@ does not automatically load a slot.
   **Save to account** to fill or replace it. **Load slot** restores its native
   saves and captured emulator state. Confirming a load replaces current play.
 - **Save as…** keeps the selected save or captures the running game directly into
-  one of five extra named slots. With the game stopped and an empty slot selected,
-  it copies your resume point.
+  one of five extra named slots. Choose **Last resume point** to keep the working
+  save, including when all ten numbered slots are occupied.
   You can load, overwrite, rename or delete a custom save. A copy initially
   shares the original data and survives overwriting the original slot.
 - Importing a console save asks before replacing an existing resume point. To keep

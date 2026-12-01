@@ -1,5 +1,6 @@
 {
   "slots.label": "Save slot",
+  "slots.choose": "Choose a save slot",
   "slots.changed": "This slot changed on another device. Check the updated selection before trying again.",
   "slots.source": "Save from",
   "slots.live": "Current game",
@@ -18,6 +19,6 @@
   "slots.name": "Save name",
   "slots.confirm": "Save name",
   "slots.deleteConfirm": "Delete “{name}” from this profile?",
-  "slots.restoreConfirm": "Load “{name}” and replace the current game state? Play since your last save will be lost.",
+  "slots.restoreConfirm": "Load “{name}”? This replaces your resume point and discards unsaved play. To keep the resume point, cancel and use Save as… first.",
   "slots.restored": "The selected save is ready to play."
 }

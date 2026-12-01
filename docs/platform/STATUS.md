@@ -14,6 +14,8 @@ Restoring a slot replaced on another device reports the change even after its ol
 snapshot has been reclaimed. The player refreshes the list and keeps the game paused.
 Console imports and restores check the playable file layout before replacing the
 resume point. The browser supplies its runtime identity to reject incompatible snapshots.
+Save as can copy the independent resume point even with ten occupied numbered slots.
+A custom slot removed by another device requires a fresh destination selection.
 Upgrading the application schema from version 8 to 9 preserved four DOS and NES revisions,
 including their heads, parent links, protection and bytes after the first numbered save.
 
