@@ -133,6 +133,7 @@ async function save() {
 </template>
 <style scoped>
 .edit-cover {
+  min-width: 0;
   margin: 0;
   border: 1px solid var(--edge);
   padding: 10px;
@@ -144,13 +145,16 @@ async function save() {
 .edit-cover legend {
   font-weight: 600;
 }
-.cover-fields {
+.cover-fields,
+.cover-fields label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.cover-fields {
   gap: 6px;
   min-width: 0;
 }
 .cover-fields label {
-  display: grid;
   gap: 4px;
 }
 .cover-fields small {
