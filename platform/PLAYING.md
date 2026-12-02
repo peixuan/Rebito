@@ -21,7 +21,7 @@ or start over. In-game save slots belong to the profile.
 To try these steps on an empty installation, ask the administrator to add
 [Rebito Ferry](examples/ferry/README.md). Its four source files are included here.
 
-<img src="https://github.com/peixuan/Rebito/releases/download/docs-images-2026-11-30/touch-keyboard.png" width="322" alt="The running ferry demo above an expanded DOS keyboard with letters, backspace, Enter and modifier keys on a phone-sized display">
+<img src="../docs/screenshots/touch-keyboard.png" width="322" alt="The running ferry demo above an expanded DOS keyboard with letters, backspace, Enter and modifier keys on a phone-sized display">
 
 ## Save, stop and resume
 

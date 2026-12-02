@@ -59,10 +59,9 @@ save files and build output stay outside Git.
 
 ## Verify a copy
 
-Download the three PNGs from the [documentation image release](https://github.com/peixuan/Rebito/releases/tag/docs-images-2026-11-30).
-The README and player guide use the same files. Publish a new dated image set
-and update the links when replacing a capture so earlier documentation still
-shows the version it describes.
+The [library](library.png), [player](player.png) and [touch keyboard](touch-keyboard.png)
+images live beside this guide. The README and player guide use relative paths,
+so each checkout and source archive carries the images for its own version.
 
 The reviewed PNGs contain no text or location metadata. From the image directory,
 compare `sha256sum *.png` or PowerShell's `Get-FileHash *.png` with these values.

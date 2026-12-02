@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,6 +9,20 @@ import { approvedLicenseLines } from "./license-text.mjs";
 const subjectPattern =
   /^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: \S.*$/;
 const generatedLockfile = "platform/package-lock.json";
+const screenshotHashes = new Map([
+  [
+    "docs/screenshots/library.png",
+    "a07f3fda6960b939d7c06be99ba96ef13316c4d0c806ace0bfbf3d8497d527d1",
+  ],
+  [
+    "docs/screenshots/player.png",
+    "a2d351f186d6c6c2e1802f81b42f7f5a64b9d906c432a32bd38b0f127ee13ffd",
+  ],
+  [
+    "docs/screenshots/touch-keyboard.png",
+    "b94277e196abec6d90466fed847a59cce0ebb3c0a8c11289199fc2d2ab6c41f2",
+  ],
+]);
 // biome-ignore lint/suspicious/noControlCharactersInRegex: Reject control bytes in repository paths.
 const forbiddenControl = /[\x00-\x1f]/;
 const forbiddenDirectory =
@@ -25,7 +40,12 @@ export function validateMessage(message) {
   }
 }
 
-export function validateChanges(entries, paths, licenseContents = new Map()) {
+export function validateChanges(
+  entries,
+  paths,
+  licenseContents = new Map(),
+  screenshots = new Map(),
+) {
   for (const path of paths) {
     const name = path.split("/").at(-1);
     if (
@@ -43,6 +63,11 @@ export function validateChanges(entries, paths, licenseContents = new Map()) {
   let licenseText = 0;
   for (const entry of entries) {
     const { added, deleted, path } = entry;
+    if (screenshotHashes.has(path)) {
+      if (screenshots.get(path) !== screenshotHashes.get(path))
+        throw new Error(`Unreviewed documentation screenshot: ${path}`);
+      if (Number.isNaN(added) && Number.isNaN(deleted)) continue;
+    }
     if (
       !Number.isSafeInteger(added) ||
       !Number.isSafeInteger(deleted) ||
@@ -99,7 +124,14 @@ function inspect(diffArguments) {
   const staged = diffArguments[0] === "--cached";
   const previous = staged ? "HEAD" : diffArguments[0];
   const target = staged ? "" : diffArguments.at(-1);
+  const screenshots = new Map();
   for (const entry of entries) {
+    if (screenshotHashes.has(entry.path)) {
+      // For a deletion the reviewed bytes are in the parent, not the target.
+      const revision = paths.includes(entry.path) ? target : previous;
+      const bytes = execFileSync("git", ["cat-file", "blob", `${revision}:${entry.path}`]);
+      screenshots.set(entry.path, createHash("sha256").update(bytes).digest("hex"));
+    }
     if (!["LICENSE", "platform/LICENSE"].includes(entry.path) || ![661, 671].includes(entry.added))
       continue;
     const exists = git(["ls-tree", previous, "--", entry.path]).trim();
@@ -108,7 +140,7 @@ function inspect(diffArguments) {
       after: git(["show", `${target}:${entry.path}`]),
     });
   }
-  const totals = validateChanges(entries, paths, licenseContents);
+  const totals = validateChanges(entries, paths, licenseContents, screenshots);
   git(["diff", ...diffArguments, "--check"]);
   return totals;
 }

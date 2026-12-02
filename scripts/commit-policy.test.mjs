@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { validateChanges, validateMessage } from "./commit-policy.mjs";
@@ -180,6 +181,22 @@ test("rejects disc images, firmware, database copies and private keys", () => {
 test("rejects binary or malformed statistics instead of excluding them", () => {
   for (const added of [NaN, Infinity, -1, 1.5]) {
     assert.throws(() => validateChanges([{ added, deleted: 0, path: "file" }], ["file"]));
+  }
+});
+
+test("accepts only the reviewed documentation PNG at each approved path", () => {
+  for (const name of ["library", "player", "touch-keyboard"]) {
+    const path = `docs/screenshots/${name}.png`;
+    const bytes = readFileSync(new URL(`../${path}`, import.meta.url));
+    const digest = createHash("sha256").update(bytes).digest("hex");
+    const hashes = new Map([[path, digest]]);
+    const entry = { path, added: NaN, deleted: NaN };
+    const check = (change, images) => validateChanges([change], [change.path], new Map(), images);
+    assert.deepEqual(check(entry, hashes), { handwritten: 0, generated: 0 });
+    assert.throws(() => check(entry, new Map()), /Unreviewed/);
+    assert.throws(() => check(entry, new Map([[path, "wrong digest"]])), /Unreviewed/);
+    assert.throws(() => check({ ...entry, path: "docs/other.png" }, hashes), /Binary/);
+    assert.throws(() => check({ ...entry, added: -1 }, hashes), /invalid/);
   }
 });
 

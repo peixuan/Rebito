@@ -43,7 +43,9 @@ because an upstream documentation page lists a feature.
   Introduce each complete legal text in a dedicated, single-file commit.
 - Stage explicit paths. Do not use `git add .` or commit unrelated existing work.
 - Never commit ROMs, BIOS, game saves, game executables, secrets, downloaded
-  dependencies, build output, browser captures or reverse-engineering output.
+  dependencies, build output, private or unreviewed browser captures, or
+  reverse-engineering output. The three approved documentation PNGs and their
+  provenance are in [docs/screenshots](docs/screenshots/README.md).
 - Use `codex/` branches. No push to the existing template remote without a separate
   instruction naming the destination.
 

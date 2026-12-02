@@ -21,7 +21,7 @@ save revisions and optional game-specific save editors. The page footer shows th
 application version and links to the source used by the deployment.
 See the [changelog](CHANGELOG.md) for release notes and compatibility details.
 
-![The Rebito library with platform filters, three original demos and the River crossing profile](https://github.com/peixuan/Rebito/releases/download/docs-images-2026-11-30/library.png)
+![The Rebito library with platform filters, three original demos and the River crossing profile](docs/screenshots/library.png)
 
 ## Features and scope
 
@@ -51,7 +51,7 @@ for runtime evidence and known limits.
 
 ## Inside a game
 
-![Rebito Ferry running in the DOS player with save, backup and pause controls above the river scene](https://github.com/peixuan/Rebito/releases/download/docs-images-2026-11-30/player.png)
+![Rebito Ferry running in the DOS player with save, backup and pause controls above the river scene](docs/screenshots/player.png)
 
 The example starts at Lantern Quay. Type `EAST` and press Enter to cross to
 Reed Landing. You can reopen that crossing from the same private profile.
