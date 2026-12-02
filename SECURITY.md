@@ -16,6 +16,5 @@ Prefer a synthetic reproduction: affected revision, deployment configuration wit
 secrets removed, expected/actual behavior and minimal requests. Do not attach real
 ROMs, vendor BIOS, private saves, database backups or unredacted authentication logs.
 
-The project is pre-release and has no supported stable release series yet. Fixes
-target `main`. Tests and dependency scans reduce risk; they
-are not a guarantee that every emulator or uploaded game is safe.
+Security fixes target `main`. The [changelog](CHANGELOG.md) records fixes included
+in public releases. The 0.x series is under active development.

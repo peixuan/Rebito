@@ -1,6 +1,9 @@
 # Platform work status
 
-Updated: 2026-12-01 (Asia/Shanghai).
+Updated: 2026-12-02 (Asia/Shanghai).
+
+The [first public source release](../../CHANGELOG.md) covers supported systems,
+private saves, editors, self-hosting and known limitations.
 
 ## Console saves
 

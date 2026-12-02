@@ -91,7 +91,9 @@ Both direct and Docker builds display it in the footer with a `v` prefix.
 For a version change, run `npm version <version> --no-git-tag-version` from
 `platform/` and commit the manifest and lockfile together. Once the release
 commit has passed CI on `main`, create the matching annotated Git tag
-(for example, `v0.1.0`) on that exact commit. The private site's source link
+on that exact commit. Keep a dated entry in the [changelog](CHANGELOG.md)
+and use its text for the GitHub Release, linking to guides at the release tag.
+The private site's source link
 identifies its deployed commit even between tagged releases.
 
 ## Quality gates
