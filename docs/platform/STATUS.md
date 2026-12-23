@@ -592,7 +592,12 @@ The [source recovery path](../../platform/deploy/README.md#when-git-cannot-reach
 keeps native Git as the first choice. An isolated host drill started at `ca0ee68`,
 forced a connection failure and recovered both commits through `f0bf6a9` from
 GitHub's API and codeload. The detached checkout was clean, the tree matched and
-`git fsck --full` passed. Deployment tests also cover tampering and expiry.
+`git fsck --full` passed. A second isolated drill blocked native Git across two
+separate processes for the ten commits from `5d75847` to `b494074`. The first
+poll verified eight commits without advancing the source ref. The second finished
+the remaining two, verified the exact tree and clean checkout, passed full Git
+integrity checks and removed the cache. Timer batches have no total commit-count
+limit. Tests cover interrupted downloads, tampering, admission changes and expiry.
 The host deployer is installed separately from the application. Update it using
 the host setup instructions before relying on recovery.
 

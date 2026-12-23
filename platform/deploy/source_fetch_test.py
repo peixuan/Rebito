@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 import source_fetch as fetch
-from deploy import Host
+from deploy import Host, deploy_admitted
 
 
 REPO = "owner/Rebito"
@@ -45,6 +45,7 @@ class SourceTests(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.source = Path(folder.name) / "source.git"
+        self.stage = self.source / "rebito-recovery.git"
         fetch.git(self.source, "init", "--bare", "--quiet")
         tree = fetch.git(self.source, "mktree", data=b"").decode()
         self.base = self.commit(tree, "", "base", write=True)
@@ -60,7 +61,7 @@ class SourceTests(unittest.TestCase):
         return fetch.git(self.source, "hash-object", *args, "-t", "commit",
                          "--stdin", data=raw.encode()).decode()
 
-    def release(self):
+    def release(self, count=2, prefix="commit"):
         blob = fetch.git(self.source, "hash-object", "--stdin", data=BLOB)
         subtree = fetch.git(self.source, "hash-object", "-t", "tree", "--stdin",
                             data=b"100755 start.bat\0" + bytes.fromhex(blob.decode()))
@@ -68,8 +69,11 @@ class SourceTests(unittest.TestCase):
                          data=b"40000 examples\0" + bytes.fromhex(subtree.decode())).decode()
         self.responses = {}
         parent = self.base
-        for title in ("first", "second"):
+        self.history = []
+        for number in range(count):
+            title = f"{prefix} {number}"
             sha = self.commit(tree, parent, title)
+            self.history.append(sha)
             self.responses[f"/repos/{REPO}/git/commits/{sha}"] = json.dumps({
                 "sha": sha, "tree": {"sha": tree}, "parents": [{"sha": parent}],
                 "verification": {"reason": "unsigned"}, "message": title,
@@ -82,16 +86,23 @@ class SourceTests(unittest.TestCase):
             parent = sha
         return parent
 
-    def recover(self, sha):
+    def recover(self, sha, *, admission=None):
+        self.archives = []
+
         def download(host, path, *_args, **_options):
             expected = "api.github.com" if path.startswith("/repos/") else "codeload.github.com"
             self.assertEqual(host, expected)
-            return self.responses[path]
+            if host == "codeload.github.com":
+                self.archives.append(path.split("/")[-1])
+            result = self.responses[path]
+            if isinstance(result, Exception):
+                raise result
+            return result
 
         with patch("source_fetch.fetch_origin", return_value=False), \
-                patch("source_fetch.next_release", return_value=sha), \
+                patch("source_fetch.next_release", return_value=sha, side_effect=admission), \
                 patch("source_fetch.download", side_effect=download):
-            fetch.fetch_release(self.source, REPO, sha, self.base)
+            return fetch.fetch_release(self.source, REPO, sha, self.base)
 
     def test_recovers_two_exact_commits_and_executable_mode(self):
         tip = self.release()
@@ -128,12 +139,133 @@ class SourceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "revision mismatch"):
             self.recover(tip)
 
-    def test_history_and_expansion_limits_fail_closed(self):
+    def test_expansion_limit_fails_closed(self):
         tip = self.release()
-        with patch("source_fetch.MAX_COMMITS", 1), self.assertRaisesRegex(ValueError, "window"):
-            self.recover(tip)
         with patch("source_fetch.MAX_TREE", 1024), self.assertRaisesRegex(ValueError, "expanded"):
             self.recover(tip)
+
+    def assert_unpublished(self, tip):
+        self.assertEqual(fetch.git(self.source, "rev-parse", fetch.MAIN).decode(), self.base)
+        with self.assertRaises(fetch.GitError):
+            fetch.git(self.source, "cat-file", "-e", tip)
+
+    def test_long_release_resumes_at_batch_boundaries_and_only_imports_once(self):
+        tip = self.release(18)
+        remaining = list(reversed(self.history))
+        for count in (8, 8, 2):
+            self.assertEqual(self.recover(tip), count == 2)
+            self.assertEqual(self.archives, remaining[:count])
+            del remaining[:count]
+            if remaining:
+                self.assert_unpublished(tip)
+        self.assertFalse(self.stage.exists())
+        self.assertEqual(fetch.git(self.source, "rev-parse", fetch.MAIN).decode(), tip)
+        self.assertEqual(fetch.git(self.source, "rev-parse", tip + "~18").decode(), self.base)
+        fetch.git(self.source, "fsck", "--full")
+
+    def test_timeout_and_api_exhaustion_keep_the_last_verified_parent(self):
+        tip = self.release(3)
+        path = f"/{REPO}/tar.gz/{self.history[1]}"
+        original = self.responses[path]
+        for error in (TimeoutError(), RuntimeError("api.github.com returned HTTP 403")):
+            self.responses[path] = error
+            with self.assertRaises(type(error)):
+                self.recover(tip)
+            self.assert_unpublished(tip)
+        self.assertEqual(self.archives, [self.history[1]])
+        self.responses[path] = original
+        self.assertTrue(self.recover(tip))
+        self.assertEqual(self.archives, self.history[1::-1])
+
+    @patch("source_fetch.COMMITS_PER_POLL", 1)
+    def test_replaced_tip_starts_fresh_and_revocation_blocks_import(self):
+        old = self.release()
+        self.assertFalse(self.recover(old))
+        tip = self.release(prefix="replacement")
+        self.assertFalse(self.recover(tip))
+        self.assertEqual(self.archives, [tip])
+        with self.assertRaisesRegex(ValueError, "changed"):
+            self.recover(tip, admission=[tip, None])
+        self.assert_unpublished(old)
+        self.assert_unpublished(tip)
+        self.assertTrue(self.recover(tip))
+        self.assertEqual(self.archives, [])
+        with self.assertRaises(fetch.GitError):
+            fetch.git(self.source, "cat-file", "-e", old)
+
+    @patch("source_fetch.COMMITS_PER_POLL", 1)
+    def test_forged_completion_or_corrupt_cache_never_advances_main(self):
+        tip = self.release()
+        self.assertFalse(self.recover(tip))
+        (self.stage / "progress").write_text(f"{self.base} {tip} {self.base}\n")
+        with self.assertRaises(fetch.GitError):
+            self.recover(tip)
+        self.assert_unpublished(tip)
+        self.assertFalse(self.stage.exists())
+        self.assertFalse(self.recover(tip))
+        obj = self.stage / "objects" / tip[:2] / tip[2:]
+        obj.chmod(0o600)
+        obj.write_bytes(b"broken")
+        with self.assertRaises(fetch.GitError):
+            self.recover(tip)
+        self.assert_unpublished(tip)
+        self.assertFalse(self.stage.exists())
+
+    def test_partial_batch_cannot_start_a_build_or_cutover(self):
+        host = Host(REPO)
+        host.root = self.source.parent
+        with patch.object(host, "load", return_value={"current": self.base}), \
+                patch("deploy.fetch_release", return_value=False), \
+                patch("deploy.run") as run, patch("deploy.publish") as publish, \
+                patch.object(host, "save") as save:
+            self.assertFalse(deploy_admitted(host, "b" * 40))
+        run.assert_not_called()
+        save.assert_not_called()
+        publish.assert_not_called()
+
+    def test_native_success_clears_an_interrupted_batch(self):
+        tip = self.release()
+        with patch("source_fetch.COMMITS_PER_POLL", 1):
+            self.assertFalse(self.recover(tip))
+        self.assertTrue(self.stage.exists())
+        with patch("source_fetch.fetch_origin", return_value=True), \
+                patch("source_fetch.download") as download:
+            self.assertTrue(fetch.fetch_release(self.source, REPO, tip, self.base))
+        download.assert_not_called()
+        self.assertFalse(self.stage.exists())
+
+    def test_low_space_and_interrupted_index_are_recoverable(self):
+        tip = self.release()
+        with patch("source_fetch.COMMITS_PER_POLL", 1):
+            self.assertFalse(self.recover(tip))
+        (self.stage / "index.lock").touch()
+        (self.stage / "scratch-abandoned").mkdir()
+        with patch("source_fetch.shutil.disk_usage") as disk:
+            disk.return_value.free = fetch.DISK_RESERVE
+            with self.assertRaisesRegex(RuntimeError, "space"):
+                self.recover(tip)
+            self.assertEqual(self.archives, [])
+        self.assert_unpublished(tip)
+        self.assertFalse((self.stage / "scratch-abandoned").exists())
+        self.assertTrue(self.recover(tip))
+        self.assertEqual(self.archives, [self.history[0]])
+
+    def test_new_local_base_invalidates_previous_progress_and_requires_ancestry(self):
+        tip = self.release()
+        with patch("source_fetch.COMMITS_PER_POLL", 1):
+            self.assertFalse(self.recover(tip))
+        tree = fetch.git(self.source, "rev-parse", self.base + "^{tree}").decode()
+        other = self.commit(tree, self.base, "diverged", write=True)
+        fetch.git(self.source, "update-ref", fetch.MAIN, other)
+        # Even a well-formed checkpoint cannot make two siblings fast-forward.
+        with patch("source_fetch.COMMITS_PER_POLL", 2):
+            self.assertFalse(self.recover(tip))
+        self.assertEqual(self.archives, list(reversed(self.history)))
+        (self.stage / "progress").write_text(f"{other} {tip} {other}\n")
+        with self.assertRaisesRegex(fetch.GitError, "merge-base"):
+            self.recover(tip)
+        self.assertEqual(fetch.git(self.source, "rev-parse", fetch.MAIN).decode(), other)
+        self.assertFalse(self.stage.exists())
 
     def test_moved_or_unapproved_main_never_requests_an_archive(self):
         with patch("source_fetch.fetch_origin", return_value=False), \

@@ -104,7 +104,8 @@ class Host:
 
     def prepare(self, sha, current):
         git = ("git", "--git-dir", str(self.root / "source.git"))
-        fetch_release(self.root / "source.git", self.repository, sha, current)
+        if not fetch_release(self.root / "source.git", self.repository, sha, current):
+            return False
         if run(*git, "rev-parse", "refs/heads/main") != sha:
             raise ValueError("Fetched main differs from the admitted revision")
         target = self.checkout(sha)
@@ -126,6 +127,7 @@ class Host:
             f"org.opencontainers.image.revision={sha}", "--label",
             f"org.opencontainers.image.source=https://github.com/{self.repository}",
             str(target / "platform"))
+        return True
 
     def check_security_window(self, sha):
         check_security_window(self.checkout(sha) / "platform")
@@ -235,12 +237,14 @@ class Host:
 def deploy_admitted(host, candidate):
     """Retry preparation outages later; only a failed cutover blocks a revision."""
     current = host.load()["current"]
-    host.prepare(candidate, current)
+    if not host.prepare(candidate, current):
+        return False
     if next_release(host.repository, current) != candidate:
         raise ValueError("Main or checks changed during preparation")
     host.check_security_window(candidate)
     publish(host, candidate)
     host.cleanup()
+    return True
 
 
 def main():
@@ -269,8 +273,8 @@ def main():
             backup = host.state / "backups" / candidate
             if backup.exists():
                 shutil.rmtree(backup)
-        deploy_admitted(host, candidate)
-        print("Published " + candidate)
+        if deploy_admitted(host, candidate):
+            print("Published " + candidate)
 
 
 if __name__ == "__main__":

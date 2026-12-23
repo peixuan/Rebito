@@ -58,23 +58,35 @@ permission and non-fast-forward errors stop that attempt. No other repository,
 proxy, token, published artifact or incoming network port is needed.
 
 1. Recheck protected main and all required checks through `api.github.com`.
-2. In a temporary bare repository, recover missing commits from the GitHub Git
+2. In a private bare repository, recover missing commits from the GitHub Git
    commits API and the original date offset in each patch header. Git must produce
    the exact admitted commit ID and every parent back to the cached main.
 3. Fetch each commit's [source archive](https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives)
    from `codeload.github.com`. Hash regular file bytes and executable modes with
    Git, reversing the checkout line endings for BAT and CMD scripts. Reject any
    tree mismatch. Never extract archive paths to the filesystem.
-4. Import the verified objects with Git's object checks and fast-forward rule.
-   The usual revision, clean worktree, expiry, storage, build and final admission
-   checks still run before maintenance begins.
+4. Checkpoint the next parent after verifying each commit and tree. Work backwards
+   in batches of up to eight commits per poll, with no total commit-count limit.
+   For example, a gap of 18 commits takes at least three polls (8 + 8 + 2).
+   Partial batches leave the source ref, worktrees and running site unchanged.
+5. Run a full strict Git integrity check and prove linear ancestry from the
+   original base. Recheck admission and the local base before a fast-forward
+   import with object checks enabled. The usual revision, clean worktree, expiry,
+   storage, build and final admission checks still run before maintenance begins.
 
-Recovery supports up to eight linear, unsigned, single-line commits with
+Each poll tries native Git first. The root-only cache under
+`/opt/rebito/source.git/rebito-recovery.git` is disposable. A changed base or
+admitted target starts a fresh batch. A network interruption or exhausted API
+quota can delay the next batch without losing completed downloads. The checkpoint
+only schedules work. A damaged object or missing parent blocks import. Successful
+fetches clear the cache. Recovery reserves 3 GiB of free space plus scratch or
+import headroom. The separate build and backup space checks still apply.
+
+Recovery supports linear, unsigned, single-line commits with
 matching author and committer UTC offsets. Each archive is limited to 16 MiB
 compressed, 64 MiB expanded and 8,192 entries. Links and submodules are unsupported.
-Other histories require a successful native fetch. A network outage, exhausted
-API quota or failed verification leaves the current site running. The next timer
-tick starts with native Git again. Inspect `journalctl -u rebito-deploy.service`
+Other histories require a successful native fetch. Failed verification leaves
+the current site running. Inspect `journalctl -u rebito-deploy.service`
 for the transport and verified revision. No manual ref changes are needed.
 
 ## Host setup
