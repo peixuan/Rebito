@@ -92,6 +92,39 @@ Other histories require a successful native fetch. Failed verification leaves
 the current site running. Inspect `journalctl -u rebito-deploy.service`
 for the transport and verified revision. No manual ref changes are needed.
 
+## Serial promotion to main
+
+The optional `release-window` Actions check runs on pushes to repository branches
+other than `main`. Before the next fast-forward, it reads protected main, the
+anonymous site's `/api/session` source URL and protected main again. Both reads
+must agree with the exact live revision. Only GitHub receives the read-only
+Actions token. The host still checks the latest main and all eight CI results
+independently. Never require the window on the host or on a push to main itself.
+Either would make a new release wait for its own publication.
+
+### Enable the release window
+
+1. Set the Actions repository secret `REBITO_RELEASE_ORIGIN` to the site's HTTPS
+   origin, including a nondefault port if needed, without a path or trailing slash.
+   Set the repository variable `REBITO_SERIAL_RELEASES=true` outside the upstream
+   repository. GitHub-hosted runners must be able to reach the anonymous endpoint.
+2. Push reviewed changes to a branch in the repository, including changes from
+   forks after review. Fork pull requests do not receive the site secret.
+3. After observing a successful run, require `release-window` from GitHub Actions
+   on main alongside the existing strict checks. Keep linear history and the
+   force-push ban. Promote one reviewed branch at a time. Refresh stale checks
+   before promoting a stacked branch. A passing check records a point in time.
+   It cannot lock the Git ref after the check completes.
+
+A pending publication, network error or missing evidence keeps the window
+closed. Probes retry once a minute for up to 300 attempts, subject to the
+330-minute job deadline. Rerun the check after a longer outage. If main cannot
+deploy and needs a code fix, an administrator can set the Actions repository
+variable `REBITO_RELEASE_REPAIR` to `BLOCKED_MAIN_SHA:REPAIR_BRANCH_SHA` (two full
+lowercase IDs). Rerun that branch's window check and remove the variable after
+use. This waives only the live-site wait for that pair. It grants no CI,
+branch protection, deployment or failed-cutover retry exemption.
+
 ## Host setup
 
 Use a dedicated Linux host with Docker/Compose, Git, Python 3.9+, GNU tar, Nginx

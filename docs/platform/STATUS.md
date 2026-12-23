@@ -598,6 +598,12 @@ poll verified eight commits without advancing the source ref. The second finishe
 the remaining two, verified the exact tree and clean checkout, passed full Git
 integrity checks and removed the cache. Timer batches have no total commit-count
 limit. Tests cover interrupted downloads, tampering, admission changes and expiry.
+With advancing targets, a three-process Linux drill used a stalled loopback Git
+server, simulated protected-main and CI responses, and twelve real GitHub
+commits through `2d21a9a`. Targets 10, 11 and 12 took 8, 3 and 1 new archives
+respectively. Both completed imports passed strict Git integrity and tree checks.
+The [release window](../../platform/deploy/README.md#serial-promotion-to-main)
+holds subsequent branch updates while protected main awaits publication.
 The host deployer is installed separately from the application. Update it using
 the host setup instructions before relying on recovery.
 

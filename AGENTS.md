@@ -129,6 +129,10 @@ because an upstream documentation page lists a feature.
 Deployment changes require the Python suite in [the host guide](platform/deploy/README.md).
 Keep both source transports behind the same admission checks. The root-owned
 deployer never updates itself from an application checkout.
+Push reviewed candidates to a repository branch and wait for the
+[release window](platform/deploy/README.md#serial-promotion-to-main) and all CI
+before fast-forwarding main. Confirm the previous main is live immediately
+before promotion. Never use the waiting check as host deployment evidence.
 
 Run the checks for the changed component before committing. Cover malformed data,
 ownership, concurrent updates and failures, not only the successful path. Emulation

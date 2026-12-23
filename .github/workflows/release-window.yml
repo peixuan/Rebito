@@ -1,0 +1,35 @@
+name: Release window
+
+on:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-window-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  release-window:
+    # Fork pull requests never run with this site's secret. A maintainer pushes
+    # the reviewed revision to a repository branch before fast-forwarding main.
+    if: github.repository == 'peixuan/Rebito' || vars.REBITO_SERIAL_RELEASES == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Wait for the current main revision to be live
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REBITO_RELEASE_ORIGIN: ${{ secrets.REBITO_RELEASE_ORIGIN }}
+          REBITO_RELEASE_REPAIR: ${{ vars.REBITO_RELEASE_REPAIR }}
+        run: node scripts/release-window.mjs
