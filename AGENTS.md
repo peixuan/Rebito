@@ -126,6 +126,10 @@ because an upstream documentation page lists a feature.
 
 ## Verification
 
+Deployment changes require the Python suite in [the host guide](platform/deploy/README.md).
+Keep both source transports behind the same admission checks. The root-owned
+deployer never updates itself from an application checkout.
+
 Run the checks for the changed component before committing. Cover malformed data,
 ownership, concurrent updates and failures, not only the successful path. Emulation
 and persistence require real runtime integration checks in addition to mocks.

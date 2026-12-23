@@ -50,6 +50,33 @@ the [hosting and source obligations](../DEPLOYMENT.md#source-publication-and-pub
 before exposing a deployment to users. Keep all host credentials and user data
 outside the source checkout.
 
+## When Git cannot reach GitHub
+
+The timer first tries a normal fast-forward fetch with a 45-second deadline.
+Only a timeout or a recognized connection failure permits recovery. Certificate,
+permission and non-fast-forward errors stop that attempt. No other repository,
+proxy, token, published artifact or incoming network port is needed.
+
+1. Recheck protected main and all required checks through `api.github.com`.
+2. In a temporary bare repository, recover missing commits from the GitHub Git
+   commits API and the original date offset in each patch header. Git must produce
+   the exact admitted commit ID and every parent back to the cached main.
+3. Fetch each commit's [source archive](https://docs.github.com/en/repositories/working-with-files/using-files/downloading-source-code-archives)
+   from `codeload.github.com`. Hash regular file bytes and executable modes with
+   Git, reversing the checkout line endings for BAT and CMD scripts. Reject any
+   tree mismatch. Never extract archive paths to the filesystem.
+4. Import the verified objects with Git's object checks and fast-forward rule.
+   The usual revision, clean worktree, expiry, storage, build and final admission
+   checks still run before maintenance begins.
+
+Recovery supports up to eight linear, unsigned, single-line commits with
+matching author and committer UTC offsets. Each archive is limited to 16 MiB
+compressed, 64 MiB expanded and 8,192 entries. Links and submodules are unsupported.
+Other histories require a successful native fetch. A network outage, exhausted
+API quota or failed verification leaves the current site running. The next timer
+tick starts with native Git again. Inspect `journalctl -u rebito-deploy.service`
+for the transport and verified revision. No manual ref changes are needed.
+
 ## Host setup
 
 Use a dedicated Linux host with Docker/Compose, Git, Python 3.9+, GNU tar, Nginx
@@ -80,8 +107,8 @@ headroom or swap. Limits in `compose.prod.yaml` reserve 512 MiB for the app and
    `{"current":"FULL_SHA"}`. Copy the reviewed Python modules into root-owned
    `/opt/rebito/deployer/`. The timer deliberately does not self-update its code.
    When updating these modules, stop the timer, wait for the active service to
-   finish, install all reviewed modules (including `security_window.py`), run their
-   tests on the host, and restart the timer.
+   finish, install all reviewed modules (including `source_fetch.py` and
+   `security_window.py`), run their tests on the host, and restart the timer.
    The service keeps Docker CLI/buildx state in `/var/lib/rebito/docker-cli`;
    `ProtectHome=true` deliberately leaves the default home directory inaccessible.
    Preserve the service's private umask and do not copy registry credentials there.

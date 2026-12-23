@@ -61,11 +61,15 @@ class SecurityWindowTests(unittest.TestCase):
     def test_expired_checkout_is_rejected_before_building(self):
         host = Host("owner/repo")
         candidate = "b" * 40
-        with patch("deploy.run", side_effect=["", candidate, candidate, ""]) as command, \
+        with patch("deploy.fetch_release") as fetch, \
+                patch("deploy.run", side_effect=[candidate, candidate, ""]) as command, \
                 patch.object(host, "checkout", return_value=self.platform), \
-                patch.object(host, "check_security_window", side_effect=ValueError("expired")), \
-                patch.object(host, "compose") as compose, self.assertRaises(ValueError):
-            host.prepare(candidate, "a" * 40)
+                patch.object(host, "check_security_window", side_effect=ValueError("expired")) as check, \
+                patch.object(host, "compose") as compose:
+            with self.assertRaisesRegex(ValueError, "expired"):
+                host.prepare(candidate, "a" * 40)
+        fetch.assert_called_once()
+        check.assert_called_once_with(candidate)
         compose.assert_not_called()
         self.assertFalse(any(call.args[0] == "docker" for call in command.call_args_list))
 

@@ -12,6 +12,7 @@ import subprocess
 from check_release import next_release
 from release_transaction import publish, recover
 from security_window import check_security_window
+from source_fetch import fetch_release
 
 
 def run(*args, **options):
@@ -103,7 +104,7 @@ class Host:
 
     def prepare(self, sha, current):
         git = ("git", "--git-dir", str(self.root / "source.git"))
-        run(*git, "fetch", "origin", "refs/heads/main:refs/heads/main")
+        fetch_release(self.root / "source.git", self.repository, sha, current)
         if run(*git, "rev-parse", "refs/heads/main") != sha:
             raise ValueError("Fetched main differs from the admitted revision")
         target = self.checkout(sha)

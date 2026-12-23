@@ -588,6 +588,14 @@ The deployer checks exact CI evidence and retains current/previous/failed artifa
 host secrets, rollback copies and deployment receipts remain outside Git. Promotion
 still requires successful hosted checks for the exact candidate revision.
 
+The [source recovery path](../../platform/deploy/README.md#when-git-cannot-reach-github)
+keeps native Git as the first choice. An isolated host drill started at `ca0ee68`,
+forced a connection failure and recovered both commits through `f0bf6a9` from
+GitHub's API and codeload. The detached checkout was clean, the tree matched and
+`git fsck --full` passed. Deployment tests also cover tampering and expiry.
+The host deployer is installed separately from the application. Update it using
+the host setup instructions before relying on recovery.
+
 The maintainer approved a thirty-day, build-only exception on 2026-11-18 for
 [GHSA-fc5q-39xc-vjpf](https://github.com/advisories/GHSA-fc5q-39xc-vjpf) in
 Picomatch 4.0.7, superseding the earlier decision to wait. No published fix was
