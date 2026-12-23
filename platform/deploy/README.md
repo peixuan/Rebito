@@ -69,14 +69,17 @@ proxy, token, published artifact or incoming network port is needed.
    in batches of up to eight commits per poll, with no total commit-count limit.
    For example, a gap of 18 commits takes at least three polls (8 + 8 + 2).
    Partial batches leave the source ref, worktrees and running site unchanged.
+   A newer admitted tip can reuse already verified ranges. When its exact parent
+   ID matches a cached tip, recovery resumes at that range's first missing parent.
+   Only newly downloaded commits consume the batch budget.
 5. Run a full strict Git integrity check and prove linear ancestry from the
    original base. Recheck admission and the local base before a fast-forward
    import with object checks enabled. The usual revision, clean worktree, expiry,
    storage, build and final admission checks still run before maintenance begins.
 
 Each poll tries native Git first. The root-only cache under
-`/opt/rebito/source.git/rebito-recovery.git` is disposable. A changed base or
-admitted target starts a fresh batch. A network interruption or exhausted API
+`/opt/rebito/source.git/rebito-recovery.git` is disposable. A changed local base
+invalidates all ranges. A network interruption or exhausted API
 quota can delay the next batch without losing completed downloads. The checkpoint
 only schedules work. A damaged object or missing parent blocks import. Successful
 fetches clear the cache. Recovery reserves 3 GiB of free space plus scratch or

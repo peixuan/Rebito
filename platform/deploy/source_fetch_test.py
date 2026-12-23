@@ -163,6 +163,53 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(fetch.git(self.source, "rev-parse", tip + "~18").decode(), self.base)
         fetch.git(self.source, "fsck", "--full")
 
+    def test_advancing_main_catches_up_without_downloading_any_commit_twice(self):
+        self.release(21)
+        downloaded = []
+        for count, ready in [(18, False), (19, False), (20, True), (21, True)]:
+            tip = self.history[count - 1]
+            self.assertEqual(self.recover(tip), ready)
+            self.assertLessEqual(len(self.archives), 8)
+            downloaded.extend(self.archives)
+            if ready:
+                self.assertEqual(fetch.git(self.source, "rev-parse", fetch.MAIN).decode(), tip)
+            else:
+                self.assert_unpublished(tip)
+        self.assertCountEqual(downloaded, self.history)
+        fetch.git(self.source, "fsck", "--full", "--strict")
+
+    @patch("source_fetch.COMMITS_PER_POLL", 2)
+    def test_pushes_larger_than_one_batch_join_exact_cached_ranges(self):
+        self.release(10)
+        downloaded = []
+        for count in (4, 8, 9, 9, 10):
+            self.assertEqual(self.recover(self.history[count - 1]), count == 10)
+            downloaded.extend(self.archives)
+        self.assertCountEqual(downloaded, self.history)
+        self.assertFalse(self.stage.exists())
+
+    def test_moved_head_can_reuse_a_complete_but_unpublished_chain(self):
+        tip = self.release(3)
+        previous = self.history[1]
+        with self.assertRaisesRegex(ValueError, "changed"):
+            self.recover(previous, admission=[previous, tip])
+        self.assert_unpublished(previous)
+        self.assertTrue(self.recover(tip))
+        self.assertEqual(self.archives, [tip])
+
+    @patch("source_fetch.COMMITS_PER_POLL", 2)
+    def test_reused_range_must_still_pass_full_object_verification(self):
+        tip = self.release(4)
+        previous = self.history[2]
+        self.assertFalse(self.recover(previous))
+        obj = self.stage / "objects" / previous[:2] / previous[2:]
+        obj.chmod(0o600)
+        obj.write_bytes(b"broken")
+        with self.assertRaises(fetch.GitError):
+            self.recover(tip)
+        self.assert_unpublished(tip)
+        self.assertFalse(self.stage.exists())
+
     def test_timeout_and_api_exhaustion_keep_the_last_verified_parent(self):
         tip = self.release(3)
         path = f"/{REPO}/tar.gz/{self.history[1]}"

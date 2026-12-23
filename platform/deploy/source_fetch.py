@@ -170,8 +170,8 @@ def discard_stage(stage):
         shutil.rmtree(stage)
 
 
-def resume_cursor(stage, source, base, sha):
-    """The checkpoint schedules downloads. It never authorizes an import."""
+def resume_ranges(stage, source, base):
+    """Map each verified tip to its first missing parent, scoped to a local base."""
     if stage.is_symlink():
         raise ValueError("Unexpected source recovery symlink")
     if stage.exists() and os.name == "posix":
@@ -181,23 +181,27 @@ def resume_cursor(stage, source, base, sha):
     checkpoint = stage / "progress"
     if checkpoint.is_file():
         fields = checkpoint.read_bytes().split()
-        if (len(fields) == 3 and fields[:2] == [base.encode(), sha.encode()]
-                and re.fullmatch(rb"[0-9a-f]{40}", fields[2])):
+        # The original three-field checkpoint is a single range.
+        if (len(fields) >= 3 and len(fields) % 2 == 1 and fields[0] == base.encode()
+                and all(re.fullmatch(rb"[0-9a-f]{40}", field) for field in fields)):
             # Only the locked deployer can be using this scratch space.
             for scratch in stage.glob("scratch-*"):
                 shutil.rmtree(scratch)
             for name in ("index", "index.lock", "refs/heads/main.lock"):
                 (stage / name).unlink(missing_ok=True)
-            return fields[2].decode()
+            return {tip.decode(): parent.decode()
+                    for tip, parent in zip(fields[1::2], fields[2::2])}
     discard_stage(stage)
     stage.mkdir(mode=0o700)
     git(stage, "init", "--bare", "--quiet")
     objects = (source.resolve() / "objects").as_posix()
     (stage / "objects/info/alternates").write_bytes(os.fsencode(objects) + b"\n")
-    return sha
+    return {}
 
 
-def recover_batch(stage, repository, sha, base, cursor):
+def recover_batch(stage, repository, sha, base, ranges):
+    """Follow immutable parent links. Cache hits do not consume the download budget."""
+    cursor = ranges.pop(sha, sha)
     for _ in range(COMMITS_PER_POLL):
         if cursor == base:
             break
@@ -209,9 +213,15 @@ def recover_batch(stage, repository, sha, base, cursor):
             raise ValueError("Commit metadata does not reproduce the admitted Git ID")
         if import_tree(stage, repository, cursor) != tree:
             raise ValueError("Source tree differs from the Git commit")
+        # A newer tip can meet one or more batches interrupted by later pushes.
+        # Only an exact parent ID can bridge a gap. Verification below still
+        # covers the complete chain, including all reused objects.
         cursor = parent
+        while cursor in ranges:
+            cursor = ranges.pop(cursor)
         pending = stage / "progress.tmp"
-        pending.write_bytes(f"{base} {sha} {cursor}\n".encode())
+        other = "".join(f"{tip} {missing}\n" for tip, missing in ranges.items())
+        pending.write_bytes(f"{base} {sha} {cursor}\n{other}".encode())
         pending.replace(stage / "progress")
     return cursor == base
 
@@ -241,9 +251,9 @@ def fetch_release(source, repository, sha, current):
     if base == sha:
         discard_stage(stage)
         return True
-    cursor = resume_cursor(stage, source, base, sha)
+    ranges = resume_ranges(stage, source, base)
     try:
-        if not recover_batch(stage, repository, sha, base, cursor):
+        if not recover_batch(stage, repository, sha, base, ranges):
             print("Source recovery will resume on the next poll for " + sha, flush=True)
             return False
         verify_stage(stage, base, sha)
