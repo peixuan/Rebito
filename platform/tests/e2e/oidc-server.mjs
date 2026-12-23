@@ -11,7 +11,8 @@ import { seedLibrary } from "../library/fixture.ts";
 // Test-only identity provider: its development login accepts any credentials.
 // Bind to loopback and never include this fixture in the deployment image.
 const origin = "http://localhost:4320";
-const provider = new Provider("http://localhost:4319", {
+const issuer = new URL("http://localhost:4319");
+const provider = new Provider(issuer.origin, {
   clients: [
     {
       client_id: "retro-browser-test",
@@ -39,7 +40,16 @@ const provider = new Provider("http://localhost:4319", {
     };
   },
 });
-const identityServer = provider.listen(4319, "127.0.0.1");
+// Check the raw Host before the test provider can use it to construct URLs.
+provider.use(async (context, next) => {
+  const hosts = context.req.headersDistinct.host;
+  if (hosts?.length !== 1 || hosts[0] !== issuer.host) {
+    context.status = 400;
+    return;
+  }
+  await next();
+});
+const identityServer = provider.listen(Number(issuer.port), "127.0.0.1");
 const fixture = await testDatabase();
 const directory = await mkdtemp(join(tmpdir(), "retro-oidc-browser-"));
 await seedLibrary(directory);
@@ -50,7 +60,7 @@ const app = await createPlatform(
     AUTH_SECRET: randomBytes(32).toString("hex"),
     DATA_DIR: directory,
     ALLOW_REGISTRATION: "false",
-    OIDC_DISCOVERY_URL: "http://localhost:4319/.well-known/openid-configuration",
+    OIDC_DISCOVERY_URL: `${issuer.origin}/.well-known/openid-configuration`,
     OIDC_CLIENT_ID: "retro-browser-test",
     OIDC_CLIENT_SECRET: "test-provider-client-secret",
   }),

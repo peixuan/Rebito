@@ -21,19 +21,24 @@ files as `dist/client/THIRD_PARTY_NOTICES.txt`, served at `/THIRD_PARTY_NOTICES.
 Missing notice files fail the build. Keep this artifact with browser releases;
 emulator notices and corresponding-source obligations remain separate below.
 The same bundled-module inventory emits `dist/client/BROWSER_DEPENDENCIES.json`
-with exact package versions. Container checks reject Picomatch anywhere in the
-installed server dependency tree or this browser inventory.
+with exact package versions. Container checks reject Picomatch, Vite, oidc-provider
+and Koa anywhere in the installed server dependency tree or this browser inventory.
 
 PrimeVue is pinned to MIT-licensed 4.5.5 and PrimeUI themes to 1.2.5. Their newer
 major versions require a key and recurring eligibility confirmation. Do not
 remove license enforcement, or upgrade across that boundary without a decision.
 
-Vue I18n 11.4.20 and its Vite plugin `@intlify/unplugin-vue-i18n` 11.2.8 use MIT
+Vue I18n 11.4.29 and its Vite plugin `@intlify/unplugin-vue-i18n` 11.2.8 use MIT
 licenses. Both are build dependencies; the browser uses the runtime-only library
 and precompiled messages, with no runtime message compiler or CSP relaxation.
 The browser notice inventory includes bundled Intlify modules; the plugin and its
 compiler remain build tools. Editor catalogs load with the editor rather than the
 account page. Review their exact lockfile changes and licenses on upgrades.
+
+Koa is a transitive dependency of the local OIDC test provider. Its 3.3.1
+release falls outside the [reported Host header range](https://github.com/advisories/GHSA-hmmp-q352-cg4j),
+but the advisory lists no confirmed fix. Keep the provider bound to loopback
+and require exactly one Host matching its configured issuer before routing.
 
 Emulator assets are outside npm's lockfile. Their exact versions, hashes, source
 locations and notices require a separate runtime inventory before distribution.

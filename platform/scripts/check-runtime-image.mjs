@@ -16,15 +16,18 @@ for (const name of [
   assert.equal(existsSync(`node_modules/${name}`), false, `Build-only dependency: ${name}`);
 }
 const notices = readFileSync("dist/client/THIRD_PARTY_NOTICES.txt", "utf8");
-// Check nested installations as well as bundled browser modules.
+// Neither the development server nor the OIDC test issuer belongs in a release.
+const developmentOnly = new Set(["picomatch", "vite", "oidc-provider", "koa"]);
 for (const path of globSync("node_modules/**/package.json")) {
   const metadata = JSON.parse(readFileSync(path, "utf8"));
-  assert.notEqual(metadata.name, "picomatch", `Build matcher shipped in image: ${path}`);
+  assert(!developmentOnly.has(metadata.name), `Development dependency shipped in image: ${path}`);
 }
 const browser = JSON.parse(readFileSync("dist/client/BROWSER_DEPENDENCIES.json", "utf8"));
 assert.equal(browser.version, 1);
 assert.ok(browser.packages.length > 0);
-assert.ok(browser.packages.every((item) => item.name !== "picomatch"));
+for (const { name } of browser.packages) {
+  assert(!developmentOnly.has(name), `Development dependency shipped to browser: ${name}`);
+}
 const project = JSON.parse(readFileSync("package.json", "utf8"));
 const license = readFileSync("LICENSE", "utf8");
 const notice = readFileSync("NOTICE", "utf8");

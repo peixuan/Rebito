@@ -3,6 +3,15 @@ import { expect, type Page, test } from "@playwright/test";
 const origin = "http://localhost:4320";
 test.use({ baseURL: origin });
 
+test("serves discovery only at the configured issuer host", async ({ request }) => {
+  const discovery = "/.well-known/openid-configuration";
+  const valid = await request.get(`http://localhost:4319${discovery}`);
+  expect(valid.status()).toBe(200);
+  expect((await valid.json()).issuer).toBe("http://localhost:4319");
+  const unexpected = await request.get(`http://127.0.0.1:4319${discovery}`);
+  expect(unexpected.status()).toBe(400);
+});
+
 async function authorize(page: Page, identity: string) {
   // The test provider imports Google Fonts. Their availability must not gate
   // authentication; only decorative font requests are blocked, never OIDC calls.

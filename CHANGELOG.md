@@ -3,6 +3,16 @@
 Release notes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Version numbers use [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Security
+
+- Updated [Vite](https://github.com/advisories/GHSA-p4f5-76q4-ffq7) to 8.3.8 and
+  [Vue I18n](https://github.com/advisories/GHSA-786j-gfwp-vhm5) to 11.4.29.
+- Updated the test identity provider's Koa dependency to 3.3.1 and restricted
+  requests to the configured issuer host. The [Koa advisory](https://github.com/advisories/GHSA-hmmp-q352-cg4j)
+  lists no confirmed fix. The provider runs only in local and CI tests.
+
 ## [0.1.1] - 2026-12-02
 
 Rebito's first public source release brings browser play, private saves and
