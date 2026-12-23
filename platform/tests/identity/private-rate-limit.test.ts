@@ -58,6 +58,8 @@ it("shares the account limit across private routes without blocking other users"
     { method: "GET", url: cover },
     { method: "POST", url: "/api/admin/games/missing/cover" },
     { method: "GET", url: "/api/admin/deletions" },
+    { method: "GET", url: "/api/admin/firmware" },
+    { method: "POST", url: "/api/admin/firmware" },
     { method: "POST", url: "/api/admin/games" },
     { method: "POST", url: "/api/admin/accounts" },
     { method: "POST", url: "/api/admin/accounts/lookup" },

@@ -1,6 +1,6 @@
 # Platform work status
 
-Updated: 2026-12-02 (Asia/Shanghai).
+Updated: 2026-12-23 (Asia/Shanghai).
 
 The [first public source release](../../CHANGELOG.md) covers supported systems,
 private saves, editors, self-hosting and known limitations.
@@ -629,14 +629,25 @@ Original source/docs/test programs use AGPL-3.0-or-later from the first platform
 commit. Canonical `LICENSE` and separate `NOTICE` agree across source, Docker and
 browser notices. GitHub's AGPL-3.0 display does not narrow the explicit or-later grant.
 
-Public main has passing platform/CodeQL checks. Private reporting, dependency and
-malware alerts, secret scanning and push protection are enabled, with zero open
-alerts at the earlier publication review. Three verified private-route rate-limit false positives remain closed with
-real database regression tests. Main requires all five application/policy/container
+The December security review found seven Dependabot alerts across three advisories
+on `ca0ee68`. The [dependency updates](../../CHANGELOG.md#unreleased) bring the
+local full npm audit and the installed server audit to zero findings with no
+exception. Recheck Dependabot after merging. The five dismissed CodeQL rate-limit
+alerts are covered by the [account limit test](../../platform/tests/identity/private-rate-limit.test.ts)
+against PostgreSQL, including firmware access. No code scanning or secret scanning
+alerts were open at review time.
+
+The 1,021-test suite passed on Linux (Node 24 and 26) and Windows (Node 26).
+For local runs use a fast temporary directory with room for disc upload
+reservations. The 140-save cleanup fixture exceeded five seconds on the default
+Windows temporary drive even on `ca0ee68`. Moving the test process's temporary
+directory to the workspace drive passed without changing the timeout or assertions.
+
+Private reporting, dependency and malware alerts, secret scanning and push
+protection are enabled. Main requires all five application/policy/container
 checks, current branches and linear history; force pushes/deletion are blocked with
 no bypass actors. Cloud promotion uses a normal fast-forward after required checks;
-it does not weaken or bypass protection. The temporary audit approval does not
-dismiss GitHub alerts or change these settings.
+it does not weaken or bypass protection.
 
 Source is the only publication scope. Some cores prohibit commercial use, and
 noncommercial intent does not resolve combined GPL/noncommercial WASM conflicts.
